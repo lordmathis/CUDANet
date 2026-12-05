@@ -16,6 +16,7 @@ from gen.layers.dense import DenseLayerGenerator
 from gen.layers.conv2d import Conv2dLayerGenerator
 from gen.layers.activation import ActivationLayerGenerator
 from gen.layers.add import AddLayerGenerator
+from gen.layers.concat import ConcatLayerGenerator
 
 
 def clean(fixtures_path: Path) -> None:
@@ -68,6 +69,9 @@ def main() -> None:
         ),
         AddLayerGenerator(
             fixtures_path=fixtures_path / "layers" / "add", dtypes=dtypes
+        ),
+        ConcatLayerGenerator(
+            fixtures_path=fixtures_path / "layers" / "concat", dtypes=dtypes
         )
 
     ]
