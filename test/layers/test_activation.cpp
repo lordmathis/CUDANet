@@ -77,7 +77,28 @@ class ActivationForwardTest
 
 template <typename T>
 void run_activation_forward_test(const ActivationParams params) {
-    // TODO: Implement forward test
+    auto backends = get_backends();
+
+    auto input_data    = load_binary<T>(params.input_path);
+    auto expected_data = load_binary<T>(params.expected_path);
+
+    for (auto& backend : backends) {
+        auto shape = CUDANet::Shape{params.size};
+
+        auto input = create_tensor<T>(
+            shape, params.dtype, backend.get(), input_data
+        );
+        auto expected = create_tensor<T>(
+            shape, params.dtype, backend.get(), expected_data
+        );
+
+        auto activation = CUDANet::Layers::Activation{
+            params.activation_type, shape, backend.get() 
+        };
+
+        auto& output = activation.forward(input);
+        verify_output<T>(output, expected);
+    }
 }
 
 template void run_activation_forward_test<float>(const ActivationParams params);

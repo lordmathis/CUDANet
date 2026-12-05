@@ -91,17 +91,18 @@ void run_dense_forward_test(const DenseParams params) {
     auto expected_data = load_binary<T>(params.expected_path);
 
     for (auto& backend : backends) {
-        auto input = create_tensor<T>(
-            CUDANet::Shape{params.input_size}, params.dtype, backend.get(),
-            input_data
-        );
-        auto expected = create_tensor<T>(
-            CUDANet::Shape{params.output_size}, params.dtype, backend.get(),
-            expected_data
-        );
 
         auto in_shape  = CUDANet::Shape{params.input_size};
         auto out_shape = CUDANet::Shape{params.output_size};
+
+        auto input = create_tensor<T>(
+            in_shape, params.dtype, backend.get(),
+            input_data
+        );
+        auto expected = create_tensor<T>(
+            out_shape, params.dtype, backend.get(),
+            expected_data
+        );
 
         auto dense = CUDANet::Layers::Dense{in_shape, out_shape, backend.get()};
         dense.set_weights(weights_data.data());
