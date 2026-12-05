@@ -28,7 +28,7 @@ class ActivationLayerGenerator(BaseGenerator):
                     elif a_type == "relu":
                         expected = torch.nn.functional.relu(input)
                     elif a_type == "softmax":
-                        expected = torch.nn.functional.softmax(input)
+                        expected = torch.nn.functional.softmax(input, dim=0)
 
                     expected_save_path = self.fixtures_path / f"{i}_expected.bin"
                     self.save_tensor(expected, expected_save_path)
