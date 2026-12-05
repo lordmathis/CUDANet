@@ -1,0 +1,46 @@
+import os
+
+import torch
+
+from gen.base_generator import BaseGenerator, to_torch_dtype
+
+class ActivationLayerGenerator(BaseGenerator):
+
+    def generate(self):
+        os.makedirs(self.fixtures_path, exist_ok=True)
+
+        sizes = [10, 128, 129, 512]
+        activation_types = ["sigmoid", "relu", "softmax"]
+        i = 0
+        metadata = []
+
+        for size in sizes:
+            for dtype in self.dtypes:
+                for a_type in activation_types:
+                    torch_dtype = to_torch_dtype(dtype)
+
+                    input = torch.randn(size, dtype=torch_dtype)
+                    input_save_path = self.fixtures_path / f"{i}_input.bin"
+                    self.save_tensor(input, input_save_path)
+
+                    if a_type == "sigmoid":
+                        expected = torch.nn.functional.sigmoid(input)
+                    elif a_type == "relu":
+                        expected = torch.nn.functional.relu(input)
+                    elif a_type == "softmax":
+                        expected = torch.nn.functional.softmax(input)
+
+                    expected_save_path = self.fixtures_path / f"{i}_expected.bin"
+                    self.save_tensor(expected, expected_save_path)
+
+                    metadata.append([
+                        dtype,
+                        a_type,
+                        size,
+                        input_save_path,
+                        expected_save_path
+                    ])
+
+                    i += 1
+
+        self.save_metadata(metadata, self.fixtures_path / "metadata.csv")

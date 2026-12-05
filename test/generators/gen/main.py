@@ -14,6 +14,7 @@ from gen.tensor.tensor import TensorOpsGenerator
 
 from gen.layers.dense import DenseLayerGenerator
 from gen.layers.conv2d import Conv2dLayerGenerator
+from gen.layers.activation import ActivationLayerGenerator
 
 
 def clean(fixtures_path: Path) -> None:
@@ -60,6 +61,9 @@ def main() -> None:
         ),
         Conv2dLayerGenerator(
             fixtures_path=fixtures_path / "layers" / "conv2d", dtypes=dtypes
+        ),
+        ActivationLayerGenerator(
+            fixtures_path=fixtures_path / "layers" / "activation", dtypes=dtypes
         )
 
     ]
