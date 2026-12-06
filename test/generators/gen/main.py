@@ -18,6 +18,7 @@ from gen.layers.activation import ActivationLayerGenerator
 from gen.layers.add import AddLayerGenerator
 from gen.layers.concat import ConcatLayerGenerator
 from gen.layers.max_pool import MaxPoolLayerGenerator
+from gen.layers.avg_pool import AvgPoolLayerGenerator
 
 
 def clean(fixtures_path: Path) -> None:
@@ -76,6 +77,9 @@ def main() -> None:
         ),
         MaxPoolLayerGenerator(
             fixtures_path=fixtures_path / "layers" / "max_pool", dtypes=dtypes
+        ),
+        AvgPoolLayerGenerator(
+            fixtures_path=fixtures_path / "layers" / "avg_pool", dtypes=dtypes
         )
 
     ]
