@@ -19,6 +19,7 @@ from gen.layers.add import AddLayerGenerator
 from gen.layers.concat import ConcatLayerGenerator
 from gen.layers.max_pool import MaxPoolLayerGenerator
 from gen.layers.avg_pool import AvgPoolLayerGenerator
+from gen.layers.batch_norm import BatchNormLayerGenerator
 
 
 def clean(fixtures_path: Path) -> None:
@@ -80,6 +81,9 @@ def main() -> None:
         ),
         AvgPoolLayerGenerator(
             fixtures_path=fixtures_path / "layers" / "avg_pool", dtypes=dtypes
+        ),
+        BatchNormLayerGenerator(
+            fixtures_path=fixtures_path / "layers" / "batch_norm", dtypes=dtypes
         )
 
     ]
