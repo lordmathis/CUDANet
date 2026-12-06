@@ -17,6 +17,7 @@ from gen.layers.conv2d import Conv2dLayerGenerator
 from gen.layers.activation import ActivationLayerGenerator
 from gen.layers.add import AddLayerGenerator
 from gen.layers.concat import ConcatLayerGenerator
+from gen.layers.max_pool import MaxPoolLayerGenerator
 
 
 def clean(fixtures_path: Path) -> None:
@@ -72,6 +73,9 @@ def main() -> None:
         ),
         ConcatLayerGenerator(
             fixtures_path=fixtures_path / "layers" / "concat", dtypes=dtypes
+        ),
+        MaxPoolLayerGenerator(
+            fixtures_path=fixtures_path / "layers" / "max_pool", dtypes=dtypes
         )
 
     ]
