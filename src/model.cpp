@@ -17,7 +17,7 @@ Model::Model(
     const CUDANet::Shape output_shape
 )
     : in_shape(input_shape),
-      out_shape(out_shape),
+      out_shape(output_shape),
       layers(std::vector<std::pair<std::string, Layer*>>()),
       layer_map(std::unordered_map<std::string, Layer*>()) {};
 
