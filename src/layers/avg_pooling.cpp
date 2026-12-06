@@ -103,6 +103,17 @@ size_t AvgPool2d::get_biases_size() {
     return 0;
 }
 
+CUDANet::Shape AvgPool2d::get_pool_shape() {
+    return pool_shape;
+}
+
+CUDANet::Shape AvgPool2d::get_stride_shape() {
+    return stride_shape;
+}
+
+CUDANet::Shape AvgPool2d::get_padding_shape() {
+    return padding_shape;
+}
 
 AdaptiveAvgPool2d::AdaptiveAvgPool2d(
     CUDANet::Shape        input_shape,

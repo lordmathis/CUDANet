@@ -42,6 +42,12 @@ class AvgPool2d : public CUDANet::Layer {
 
     size_t get_biases_size() override;
 
+    CUDANet::Shape get_pool_shape();
+
+    CUDANet::Shape get_stride_shape();
+
+    CUDANet::Shape get_padding_shape();
+
   protected:
     CUDANet::Shape in_shape;
 

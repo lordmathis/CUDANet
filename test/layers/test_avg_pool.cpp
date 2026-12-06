@@ -187,3 +187,34 @@ INSTANTIATE_TEST_SUITE_P(
         initialize_avg_pool_params("/layers/avg_pool/metadata.csv")
     )
 );
+
+TEST(TestAdaptiveAvgPool2dLayer, ComputesPoolStridePaddingFromOutputShape) {
+    struct Expected {
+        CUDANet::Shape input_shape;
+        CUDANet::Shape output_shape;
+        CUDANet::Shape pool;
+        CUDANet::Shape stride;
+        CUDANet::Shape padding;
+    };
+
+    std::vector<Expected> cases = {
+        {{8, 8, 3}, {2, 2, 3}, {4, 4}, {4, 4}, {1, 1}},
+        {{224, 224, 3}, {7, 7, 3}, {32, 32}, {32, 32}, {15, 15}},
+        {{7, 7, 1}, {3, 3, 1}, {3, 3}, {2, 2}, {1, 1}},
+    };
+
+    auto backends = get_backends();
+
+    for (auto& backend : backends) {
+        for (const auto& case_ : cases) {
+            auto pool = CUDANet::Layers::AdaptiveAvgPool2d{
+                case_.input_shape, case_.output_shape, backend.get()
+            };
+
+            EXPECT_EQ(pool.output_shape(), case_.output_shape);
+            EXPECT_EQ(pool.get_pool_shape(), case_.pool);
+            EXPECT_EQ(pool.get_stride_shape(), case_.stride);
+            EXPECT_EQ(pool.get_padding_shape(), case_.padding);
+        }
+    }
+}
