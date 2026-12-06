@@ -207,8 +207,8 @@ CUDANet::Tensor& CUDA::conv2d_impl(
 ) {
     dim3 block(8, 8, 8);
     dim3 grid(
-        (out_shape[0] + block.x - 1) / block.x,
-        (out_shape[1] + block.y - 1) / block.y,
+        (out_shape[1] + block.x - 1) / block.x,
+        (out_shape[0] + block.y - 1) / block.y,
         (out_shape[2] + block.z - 1) / block.z
     );
 
@@ -267,8 +267,8 @@ CUDANet::Tensor& CUDA::max_pool2d_impl(
 ) {
     dim3 block(8, 8, 8);
     dim3 grid(
-        (output_shape[0] + block.x - 1) / block.x,
-        (output_shape[1] + block.y - 1) / block.y,
+        (output_shape[1] + block.x - 1) / block.x,
+        (output_shape[0] + block.y - 1) / block.y,
         (output_shape[2] + block.z - 1) / block.z
     );
 
@@ -327,8 +327,8 @@ CUDANet::Tensor& CUDA::avg_pool2d_impl(
 ) {
     dim3 block(8, 8, 8);
     dim3 grid(
-        (output_shape[0] + block.x - 1) / block.x,
-        (output_shape[1] + block.y - 1) / block.y,
+        (output_shape[1] + block.x - 1) / block.x,
+        (output_shape[0] + block.y - 1) / block.y,
         (output_shape[2] + block.z - 1) / block.z
     );
 
