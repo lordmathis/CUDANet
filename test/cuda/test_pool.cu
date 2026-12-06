@@ -24,8 +24,8 @@ void run_max_pool_test(const PoolParams params) {
 
     dim3 block(8, 8, 8);
     dim3 grid(
-        (params.outH + block.x - 1) / block.x,
-        (params.outW + block.y - 1) / block.y,
+        (params.outW + block.x - 1) / block.x,
+        (params.outH + block.y - 1) / block.y,
         (params.inC + block.z - 1) / block.z
     );
 
@@ -75,8 +75,8 @@ void run_avg_pool_test(const PoolParams params) {
 
     dim3 block(8, 8, 8);
     dim3 grid(
-        (params.outH + block.x - 1) / block.x,
-        (params.outW + block.y - 1) / block.y,
+        (params.outW + block.x - 1) / block.x,
+        (params.outH + block.y - 1) / block.y,
         (params.inC + block.z - 1) / block.z
     );
 

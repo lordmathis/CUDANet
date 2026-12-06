@@ -10,7 +10,7 @@ class MaxPoolLayerGenerator(BaseGenerator):
     def generate(self):
         os.makedirs(self.fixtures_path, exist_ok=True)
 
-        # h, w, c, (pool_h, pool_w), (stride_h, stride_w), (padding_h, padding_w)
+        # c, h, w, (pool_h, pool_w), (stride_h, stride_w), (padding_h, padding_w)
         configs = [
             (1, 5, 5, (2, 2), (2, 2), (0, 0)),
             (3, 32, 32, (2, 2), (2, 2), (0, 0)),
