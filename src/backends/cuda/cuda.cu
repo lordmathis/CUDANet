@@ -1,8 +1,6 @@
 #include <cuda_runtime.h>
 
 #include <cstdio>
-#include <cstdlib>
-#include <format>
 
 #include "backend/cuda/cuda.cuh"
 #include "tensor.hpp"
