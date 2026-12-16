@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(CUDANet
-        LANGUAGES CXX CUDA
+        LANGUAGES C CXX
 )
 
 find_package(CUDAToolkit QUIET)

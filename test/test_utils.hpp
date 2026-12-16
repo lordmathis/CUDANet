@@ -21,6 +21,14 @@
 
 const std::string FIXTURE_PATH = "fixtures";
 
+inline void skip_if_no_backends(
+    const std::vector<std::unique_ptr<CUDANet::Backend>>& backends
+) {
+    if (backends.empty()) {
+        GTEST_SKIP() << "No backends available in this build";
+    }
+}
+
 inline std::vector<std::unique_ptr<CUDANet::Backend>> get_backends() {
     std::vector<std::unique_ptr<CUDANet::Backend>> backends;
 
@@ -32,10 +40,7 @@ inline std::vector<std::unique_ptr<CUDANet::Backend>> get_backends() {
     );
 #endif
 
-    if (backends.empty()) {
-        throw std::runtime_error("No backends available in this build");
-    }
-    
+    skip_if_no_backends(backends);    
     return backends;
 }
 
