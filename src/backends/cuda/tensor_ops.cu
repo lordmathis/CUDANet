@@ -75,6 +75,9 @@ template void CUDA::copy_to_device_impl<float>(CUDANet::Tensor &tensor, void *da
 
 template <typename T>
 void CUDA::copy_to_device_impl(CUDANet::Tensor &tensor, void *data, size_t size) {
+    if (size > tensor.size()) {
+        throw std::runtime_error("Size of data exceeds tensor size");
+    }
     CUDA_CHECK(cudaMemcpy(static_cast<T*>(tensor.device_ptr()), data, size, cudaMemcpyHostToDevice));
 }
 
