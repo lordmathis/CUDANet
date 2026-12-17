@@ -126,6 +126,21 @@ class CPU : public Backend {
 
     template <typename T>
     void max_impl(const CUDANet::Tensor& input, CUDANet::Tensor& max);
+
+    // Activation ops template impls
+    template <typename T>
+    void relu_impl(CUDANet::Tensor& tensor);
+
+    template <typename T>
+    void sigmoid_impl(CUDANet::Tensor& tensor);
+
+    template <typename T>
+    void softmax_impl(
+        CUDANet::Tensor& tensor,
+        CUDANet::Tensor& temp_max,
+        CUDANet::Tensor& temp_sum
+    );
+
 };
 
 }  // namespace CUDANet::Backends
