@@ -33,5 +33,13 @@ CUDANet::Tensor& CPU::add_impl(
     CUDANet::Tensor& input_b,
     CUDANet::Tensor& output
 ) {
+    T* d_input_a = static_cast<T*>(input_a.device_ptr());
+    T* d_input_b = static_cast<T*>(input_b.device_ptr());
+    T* d_output = static_cast<T*>(output.device_ptr());
 
+    auto lenght = input_a.numel();
+    
+    for (size_t i = 0; i < lenght; i++) {
+        d_output[i] = d_input_a[i] + d_input_b[i];
+    }
 }
