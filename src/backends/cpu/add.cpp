@@ -42,4 +42,6 @@ CUDANet::Tensor& CPU::add_impl(
     for (size_t i = 0; i < lenght; i++) {
         d_output[i] = d_input_a[i] + d_input_b[i];
     }
+
+    return output;
 }

@@ -31,14 +31,18 @@ inline std::vector<BackendParams> get_available_backends() {
     std::vector<BackendParams> backends;
 
 #ifdef USE_CUDA
-    backends.push_back(
-        {
-            CUDANet::BackendType::CUDA_BACKEND,
-            CUDANet::BackendConfig(),
-            "CUDA"
-        }
-    );
+    backends.push_back({
+        CUDANet::BackendType::CUDA_BACKEND,
+        CUDANet::BackendConfig(),
+        "CUDA"
+    });
 #endif
+
+    backends.push_back({
+        CUDANet::BackendType::CPU_BACKEND,
+        CUDANet::BackendConfig(),
+        "CPU"
+    });
 
     return backends;
 }

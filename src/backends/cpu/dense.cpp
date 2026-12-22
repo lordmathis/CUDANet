@@ -53,4 +53,6 @@ CUDANet::Tensor& CPU::dense_impl(
                 d_biases[o] + d_weights[o * input_size + i] * d_input[i];
         }
     }
+
+    return output;
 }

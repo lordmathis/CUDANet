@@ -40,5 +40,7 @@ CUDANet::Tensor& CPU::concat_impl(
     T* d_output = static_cast<T*>(output.device_ptr());
 
     std::memcpy(d_output, d_input_a, input_a.size());
-    std::memcpy(d_output + input_a.numel(), d_input_b, input_b.size);
+    std::memcpy(d_output + input_a.numel(), d_input_b, input_b.size());
+
+    return output;
 }
