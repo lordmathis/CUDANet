@@ -47,11 +47,13 @@ CUDANet::Tensor& CPU::dense_impl(
     T* d_input   = static_cast<T*>(input.device_ptr());
     T* d_output  = static_cast<T*>(output.device_ptr());
 
-    for (size_t o = 0; o < input_size; o++) {
-        for (size_t i = 0; i < output_size; i++) {
-            d_output[o] =
-                d_biases[o] + d_weights[o * input_size + i] * d_input[i];
+    for (size_t o = 0; o < output_size; o++) {
+        T out_acc = 0;
+        for (size_t i = 0; i < input_size; i++) {
+            out_acc += 
+                d_weights[o * input_size + i] * d_input[i];
         }
+        d_output[o] = out_acc + d_biases[o];
     }
 
     return output;
