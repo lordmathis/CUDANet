@@ -3,7 +3,7 @@
 #include "test_utils.hpp"
 
 TEST(TestActivationLayer, HandlesCorrectShape) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     for (auto activation_type : CUDANet::Layers::ALL_ACTIVATIONS) {
         for (auto& backend : backends) {
@@ -28,7 +28,7 @@ TEST(TestActivationLayer, HandlesCorrectShape) {
 }
 
 TEST(TestActivationLayer, ThrowsExceptionsForIncorrectShapes) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     for (auto activation_type : CUDANet::Layers::ALL_ACTIVATIONS) {
         for (auto& backend : backends) {
@@ -77,7 +77,7 @@ class ActivationForwardTest
 
 template <typename T>
 void run_activation_forward_test(const ActivationParams params) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     auto input_data    = load_binary<T>(params.input_path);
     auto expected_data = load_binary<T>(params.expected_path);

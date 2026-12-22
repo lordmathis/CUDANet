@@ -3,7 +3,7 @@
 #include "test_utils.hpp"
 
 TEST(TestConv2dLayer, HandlesCorrectShape) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     for (auto& backend : backends) {
         auto input_shape   = CUDANet::Shape{128, 128, 3};
@@ -45,7 +45,7 @@ TEST(TestConv2dLayer, HandlesCorrectShape) {
 }
 
 TEST(TestConv2dLayer, ThrowsExceptionsForIncorrectShapes) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
     for (auto& backend : backends) {
         auto kernel_shape  = CUDANet::Shape{3, 3, 16};
         auto stride_shape  = CUDANet::Shape{1, 1};
@@ -155,7 +155,7 @@ class Conv2dForwardTest : public ::testing::TestWithParam<Conv2dParams> {};
 
 template <typename T>
 void run_conv2d_forward_test(const Conv2dParams params) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     auto weights_data  = load_binary<T>(params.weights_path);
     auto bias_data     = load_binary<T>(params.biases_path);

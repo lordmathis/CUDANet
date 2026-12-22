@@ -3,7 +3,7 @@
 #include "test_utils.hpp"
 
 TEST(TestMaxPool2dLayer, HandlesCorrectShape) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     for (auto& backend : backends) {
         auto input_shape   = CUDANet::Shape{128, 128, 3};
@@ -33,7 +33,7 @@ TEST(TestMaxPool2dLayer, HandlesCorrectShape) {
 }
 
 TEST(TestMaxPool2dLayer, ThrowsExceptionsForIncorrectShapes) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
     for (auto& backend : backends) {
         auto pool_shape    = CUDANet::Shape{2, 2};
         auto stride_shape  = CUDANet::Shape{2, 2};
@@ -137,7 +137,7 @@ class MaxPool2dForwardTest : public ::testing::TestWithParam<MaxPool2dParams> {}
 
 template <typename T>
 void run_max_pool_forward_test(const MaxPool2dParams params) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     auto input_data = load_binary<T>(params.input_path);
     auto expected_data = load_binary<T>(params.expected_path);

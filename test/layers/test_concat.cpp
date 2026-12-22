@@ -3,7 +3,7 @@
 #include "test_utils.hpp"
 
 TEST(TestConcatLayer, HandlesCorrectShape) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     for (auto& backend : backends) {
         auto in_shape_a = CUDANet::Shape{128, 128, 3};
@@ -18,7 +18,7 @@ TEST(TestConcatLayer, HandlesCorrectShape) {
 }
 
 TEST(TestConcatLayer, ThrowsExceptionsForIncorrectShapes) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     for (auto& backend : backends) {
         EXPECT_THROW(
@@ -75,7 +75,7 @@ class ConcatForwardTest : public ::testing::TestWithParam<ConcatParams> {};
 
 template <typename T>
 void run_concat_forward_test(const ConcatParams params) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     auto input_a_data = load_binary<T>(params.input_a_path);
     auto input_b_data = load_binary<T>(params.input_b_path);

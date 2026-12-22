@@ -21,26 +21,25 @@
 
 const std::string FIXTURE_PATH = "fixtures";
 
-inline void skip_if_no_backends(
-    const std::vector<std::unique_ptr<CUDANet::Backend>>& backends
-) {
-    if (backends.empty()) {
-        GTEST_SKIP() << "No backends available in this build";
-    }
-}
+struct BackendParams {
+    CUDANet::BackendType type;
+    CUDANet::BackendConfig config;
+    std::string name;
+};
 
-inline std::vector<std::unique_ptr<CUDANet::Backend>> get_backends() {
-    std::vector<std::unique_ptr<CUDANet::Backend>> backends;
+inline std::vector<BackendParams> get_available_backends() {
+    std::vector<BackendParams> backends;
 
 #ifdef USE_CUDA
     backends.push_back(
-        CUDANet::BackendFactory::create(
-            CUDANet::BackendType::CUDA_BACKEND, CUDANet::BackendConfig()
-        )
+        {
+            CUDANet::BackendType::CUDA_BACKEND,
+            CUDANet::BackendConfig(),
+            "CUDA"
+        }
     );
 #endif
 
-    skip_if_no_backends(backends);    
     return backends;
 }
 

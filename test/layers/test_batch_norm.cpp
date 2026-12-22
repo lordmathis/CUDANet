@@ -3,7 +3,7 @@
 #include "test_utils.hpp"
 
 TEST(TestBatchNorm2dLayer, HandlesCorrectShape) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     for (auto& backend : backends) {
         auto input_shape = CUDANet::Shape{128, 128, 3};
@@ -30,7 +30,7 @@ TEST(TestBatchNorm2dLayer, HandlesCorrectShape) {
 }
 
 TEST(TestBatchNorm2dLayer, ThrowsExceptionsForIncorrectShapes) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
     for (auto& backend : backends) {
         EXPECT_THROW(
             (CUDANet::Layers::BatchNorm2d{
@@ -92,7 +92,7 @@ class BatchNorm2dForwardTest
 
 template <typename T>
 void run_batch_norm_forward_test(const BatchNorm2dParams params) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     auto weights_data  = load_binary<T>(params.weights_path);
     auto bias_data     = load_binary<T>(params.biases_path);

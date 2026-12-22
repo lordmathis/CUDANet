@@ -41,7 +41,7 @@ class TensorMaxTest : public ::testing::TestWithParam<TensorParams> {};
 
 template <typename T>
 void run_tensor_max_test(const TensorParams params) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     auto vector_data   = load_binary<T>(params.vector_path);
     auto expected_data = load_binary<T>(params.expected_path);

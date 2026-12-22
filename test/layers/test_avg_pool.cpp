@@ -3,7 +3,7 @@
 #include "test_utils.hpp"
 
 TEST(TestAvgPool2dLayer, HandlesCorrectShape) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     for (auto& backend : backends) {
         auto input_shape   = CUDANet::Shape{128, 128, 3};
@@ -33,7 +33,7 @@ TEST(TestAvgPool2dLayer, HandlesCorrectShape) {
 }
 
 TEST(TestAvgPool2dLayer, ThrowsExceptionsForIncorrectShapes) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
     for (auto& backend : backends) {
         auto pool_shape    = CUDANet::Shape{2, 2};
         auto stride_shape  = CUDANet::Shape{2, 2};
@@ -137,7 +137,7 @@ class AvgPool2dForwardTest : public ::testing::TestWithParam<AvgPool2dParams> {}
 
 template <typename T>
 void run_avg_pool_forward_test(const AvgPool2dParams params) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     auto input_data = load_binary<T>(params.input_path);
     auto expected_data = load_binary<T>(params.expected_path);
@@ -203,7 +203,7 @@ TEST(TestAdaptiveAvgPool2dLayer, ComputesPoolStridePaddingFromOutputShape) {
         {{7, 7, 1}, {3, 3, 1}, {3, 3}, {2, 2}, {1, 1}},
     };
 
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     for (auto& backend : backends) {
         for (const auto& case_ : cases) {

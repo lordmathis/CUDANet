@@ -3,7 +3,7 @@
 #include "test_utils.hpp"
 
 TEST(TestAddLayer, HandlesCorrectShape) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     for (auto& backend : backends) {
         auto shape = CUDANet::Shape{128};
@@ -13,7 +13,7 @@ TEST(TestAddLayer, HandlesCorrectShape) {
 }
 
 TEST(TestAddLayer, ThrowsExceptionsForIncorrectShapes) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     for (auto& backend : backends) {
         EXPECT_THROW(
@@ -57,7 +57,7 @@ class AddForwardTest : public ::testing::TestWithParam<AddParams> {};
 
 template <typename T>
 void run_add_forward_test(const AddParams params) {
-    auto backends = get_backends();
+    auto backends = get_available_backends();
 
     auto input_a_data = load_binary<T>(params.input_a_path);
     auto input_b_data = load_binary<T>(params.input_b_path);

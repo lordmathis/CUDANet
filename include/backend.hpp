@@ -4,6 +4,7 @@
 #include <optional>
 
 #include "shape.hpp"
+#include "exceptions.hpp"
 
 namespace CUDANet {
 
@@ -47,17 +48,27 @@ class Backend {
     virtual void
     copy_to_host(CUDANet::Tensor& tensor, void* output) = 0;
 
-    virtual void sum(const CUDANet::Tensor& input, CUDANet::Tensor& sum) = 0;
-    virtual void max(const CUDANet::Tensor& input, CUDANet::Tensor& max) = 0;
+    virtual void sum(const CUDANet::Tensor& input, CUDANet::Tensor& sum) {
+        throw NotImplemented();
+    };
+    virtual void max(const CUDANet::Tensor& input, CUDANet::Tensor& max) {
+        throw NotImplemented();
+    }
 
     // Layer ops
-    virtual void relu(CUDANet::Tensor& tensor)    = 0;
-    virtual void sigmoid(CUDANet::Tensor& tensor) = 0;
+    virtual void relu(CUDANet::Tensor& tensor) {
+        throw NotImplemented();
+    }
+    virtual void sigmoid(CUDANet::Tensor& tensor) {
+        throw NotImplemented();
+    }
     virtual void softmax(
         CUDANet::Tensor& tensor,
         CUDANet::Tensor& temp_max,
         CUDANet::Tensor& temp_sum
-    ) = 0;
+    ) {
+        throw NotImplemented();
+    }
 
     virtual CUDANet::Tensor& dense(
         const CUDANet::Tensor& weights,
@@ -66,7 +77,9 @@ class Backend {
         CUDANet::Tensor& output,
         const size_t           input_size,
         const size_t           output_size
-    ) = 0;
+    ) {
+        throw NotImplemented();
+    }
 
     virtual CUDANet::Tensor& conv2d(
         const CUDANet::Tensor& weights,
@@ -78,7 +91,9 @@ class Backend {
         const CUDANet::Shape kernel_shape,
         const CUDANet::Shape stride_shape,
         const CUDANet::Shape out_shape
-    ) = 0;
+    ) {
+        throw NotImplemented();
+    }
 
     virtual CUDANet::Tensor& max_pool2d(
         const CUDANet::Tensor& input,
@@ -88,7 +103,9 @@ class Backend {
         CUDANet::Shape stride_shape,
         CUDANet::Shape padding_shape,
         CUDANet::Shape output_shape
-    ) = 0;
+    ) {
+        throw NotImplemented();
+    }
 
     virtual CUDANet::Tensor& avg_pool2d(
         const CUDANet::Tensor& input,
@@ -98,7 +115,9 @@ class Backend {
         CUDANet::Shape stride_shape,
         CUDANet::Shape padding_shape,
         CUDANet::Shape output_shape
-    ) = 0;
+    ) {
+        throw NotImplemented();
+    }
 
     virtual CUDANet::Tensor& batch_norm(
         const CUDANet::Tensor& input,
@@ -109,19 +128,25 @@ class Backend {
         CUDANet::Tensor& running_mean,
         CUDANet::Tensor& running_var,
         CUDANet::Tensor& epsilon
-    ) = 0;
+    ) {
+        throw NotImplemented();
+    }
 
     virtual CUDANet::Tensor& concat(
         CUDANet::Tensor& input_a,
         CUDANet::Tensor& input_b,
         CUDANet::Tensor& output
-    ) = 0;
+    ) {
+        throw NotImplemented();
+    }
 
     virtual CUDANet::Tensor& add(
         CUDANet::Tensor& input_a,
         CUDANet::Tensor& input_b,
         CUDANet::Tensor& output
-    ) = 0;
+    ) {
+        throw NotImplemented();
+    }
 };
 
 }  // namespace CUDANet
