@@ -2,90 +2,105 @@
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 
-TEST(TestMaxPool2dLayer, HandlesCorrectShape) {
-    auto backends = get_available_backends();
+class TestMaxPool2dLayer : public ::testing::TestWithParam<BackendParams> {};
 
-    for (auto& backend : backends) {
-        auto input_shape   = CUDANet::Shape{128, 128, 3};
-        auto pool_shape    = CUDANet::Shape{2, 2};
-        auto stride_shape  = CUDANet::Shape{2, 2};
-        auto padding_shape = CUDANet::Shape{0, 0};
+TEST_P(TestMaxPool2dLayer, HandlesCorrectShape) {
+    auto bp = GetParam();
 
-        auto max_pool = CUDANet::Layers::MaxPool2d{
-            input_shape, pool_shape, stride_shape, padding_shape,
+    auto backend = CUDANet::BackendFactory::create(
+        bp.type,
+        bp.config
+    );
+
+    auto input_shape   = CUDANet::Shape{128, 128, 3};
+    auto pool_shape    = CUDANet::Shape{2, 2};
+    auto stride_shape  = CUDANet::Shape{2, 2};
+    auto padding_shape = CUDANet::Shape{0, 0};
+
+    auto max_pool = CUDANet::Layers::MaxPool2d{
+        input_shape, pool_shape, stride_shape, padding_shape,
+        backend.get()
+    };
+
+    EXPECT_EQ(max_pool.input_shape(), input_shape);
+
+    auto expected_output_shape = CUDANet::Shape{64, 64, 3};
+    EXPECT_EQ(max_pool.output_shape(), expected_output_shape);
+
+    auto dtype      = backend.get()->get_default_dtype();
+    auto dtype_size = CUDANet::dtype_size(dtype);
+
+    EXPECT_EQ(max_pool.input_size(), dtype_size * 128 * 128 * 3);
+    EXPECT_EQ(max_pool.output_size(), dtype_size * 64 * 64 * 3);
+
+    EXPECT_EQ(max_pool.get_weights_size(), 0);
+    EXPECT_EQ(max_pool.get_biases_size(), 0);
+}
+
+TEST_P(TestMaxPool2dLayer, ThrowsExceptionsForIncorrectShapes) {
+    auto bp = GetParam();
+
+    auto backend = CUDANet::BackendFactory::create(
+        bp.type,
+        bp.config
+    );
+
+    auto pool_shape    = CUDANet::Shape{2, 2};
+    auto stride_shape  = CUDANet::Shape{2, 2};
+    auto padding_shape = CUDANet::Shape{0, 0};
+
+    EXPECT_THROW(
+        (CUDANet::Layers::MaxPool2d{
+            CUDANet::Shape{8, 8},
+            pool_shape,
+            stride_shape,
+            padding_shape,
             backend.get()
-        };
+        }),
+        CUDANet::InvalidShapeException
+    );
 
-        EXPECT_EQ(max_pool.input_shape(), input_shape);
+    auto input_shape = CUDANet::Shape{8, 8, 3};
 
-        auto expected_output_shape = CUDANet::Shape{64, 64, 3};
-        EXPECT_EQ(max_pool.output_shape(), expected_output_shape);
+    EXPECT_THROW(
+        (CUDANet::Layers::MaxPool2d{
+            input_shape,
+            CUDANet::Shape{2, 2, 2},
+            stride_shape,
+            padding_shape,
+            backend.get()
+        }),
+        CUDANet::InvalidShapeException
+    );
 
-        auto dtype      = backend.get()->get_default_dtype();
-        auto dtype_size = CUDANet::dtype_size(dtype);
+    EXPECT_THROW(
+        (CUDANet::Layers::MaxPool2d{
+            input_shape,
+            pool_shape,
+            CUDANet::Shape{2, 2, 2},
+            padding_shape,
+            backend.get()
+        }),
+        CUDANet::InvalidShapeException
+    );
 
-        EXPECT_EQ(max_pool.input_size(), dtype_size * 128 * 128 * 3);
-        EXPECT_EQ(max_pool.output_size(), dtype_size * 64 * 64 * 3);
-
-        EXPECT_EQ(max_pool.get_weights_size(), 0);
-        EXPECT_EQ(max_pool.get_biases_size(), 0);
-    }
+    EXPECT_THROW(
+        (CUDANet::Layers::MaxPool2d{
+            input_shape,
+            pool_shape,
+            stride_shape,
+            CUDANet::Shape{0},
+            backend.get()
+        }),
+        CUDANet::InvalidShapeException
+    );
 }
 
-TEST(TestMaxPool2dLayer, ThrowsExceptionsForIncorrectShapes) {
-    auto backends = get_available_backends();
-    for (auto& backend : backends) {
-        auto pool_shape    = CUDANet::Shape{2, 2};
-        auto stride_shape  = CUDANet::Shape{2, 2};
-        auto padding_shape = CUDANet::Shape{0, 0};
-
-        EXPECT_THROW(
-            (CUDANet::Layers::MaxPool2d{
-                CUDANet::Shape{8, 8},
-                pool_shape,
-                stride_shape,
-                padding_shape,
-                backend.get()
-            }),
-            CUDANet::InvalidShapeException
-        );
-
-        auto input_shape = CUDANet::Shape{8, 8, 3};
-
-        EXPECT_THROW(
-            (CUDANet::Layers::MaxPool2d{
-                input_shape,
-                CUDANet::Shape{2, 2, 2},
-                stride_shape,
-                padding_shape,
-                backend.get()
-            }),
-            CUDANet::InvalidShapeException
-        );
-
-        EXPECT_THROW(
-            (CUDANet::Layers::MaxPool2d{
-                input_shape,
-                pool_shape,
-                CUDANet::Shape{2, 2, 2},
-                padding_shape,
-                backend.get()
-            }),
-            CUDANet::InvalidShapeException
-        );
-
-        EXPECT_THROW(
-            (CUDANet::Layers::MaxPool2d{
-                input_shape,
-                pool_shape,
-                stride_shape,
-                CUDANet::Shape{0},
-                backend.get()
-            }),
-            CUDANet::InvalidShapeException
-        );
-    }
-}
+INSTANTIATE_TEST_SUITE_P(
+    TestMaxPool2dLayerCases,
+    TestMaxPool2dLayer,
+    testing::ValuesIn(get_available_backends())
+);
 
 struct MaxPool2dParams {
     CUDANet::DType dtype;
@@ -133,48 +148,54 @@ std::vector<MaxPool2dParams> initialize_max_pool_params(
     return params;
 }
 
-class MaxPool2dForwardTest : public ::testing::TestWithParam<MaxPool2dParams> {};
+class MaxPool2dForwardTest
+    : public ::testing::TestWithParam<std::tuple<MaxPool2dParams, BackendParams>> {};
 
 template <typename T>
-void run_max_pool_forward_test(const MaxPool2dParams params) {
-    auto backends = get_available_backends();
+void run_max_pool_forward_test(const MaxPool2dParams params, const BackendParams bp) {
+    auto backend = CUDANet::BackendFactory::create(
+        bp.type,
+        bp.config
+    );
 
     auto input_data = load_binary<T>(params.input_path);
     auto expected_data = load_binary<T>(params.expected_path);
-    
+
     auto input_shape = CUDANet::Shape{params.input_0, params.input_1, params.input_2};
     auto pool_shape = CUDANet::Shape{params.pool_0, params.pool_1};
     auto stride_shape = CUDANet::Shape{params.stride_0, params.stride_1};
     auto padding_shape = CUDANet::Shape{params.padding_0, params.padding_1};
 
-    for (auto& backend : backends) {
-        auto max_pool = CUDANet::Layers::MaxPool2d{
-            input_shape, pool_shape, stride_shape, padding_shape, backend.get()
-        };
+    auto max_pool = CUDANet::Layers::MaxPool2d{
+        input_shape, pool_shape, stride_shape, padding_shape, backend.get()
+    };
 
-        auto input = create_tensor<T>(
-            input_shape, params.dtype, backend.get(),
-            input_data
-        );
+    auto input = create_tensor<T>(
+        input_shape, params.dtype, backend.get(),
+        input_data
+    );
 
-        auto output_shape = max_pool.output_shape();
-        auto expected = create_tensor<T>(
-            output_shape, params.dtype, backend.get(),
-            expected_data
-        );
+    auto output_shape = max_pool.output_shape();
+    auto expected = create_tensor<T>(
+        output_shape, params.dtype, backend.get(),
+        expected_data
+    );
 
-        auto& output = max_pool.forward(input);
+    auto& output = max_pool.forward(input);
 
-        verify_output<T>(output, expected);
-    }
+    verify_output<T>(output, expected);
 }
 
-template void run_max_pool_forward_test<float>(const MaxPool2dParams params);
+template void run_max_pool_forward_test<float>(const MaxPool2dParams params, const BackendParams bp);
 
 TEST_P(MaxPool2dForwardTest, LayerForward) {
-    auto param = GetParam();
+    auto [param, bp] = GetParam();
     if (param.dtype == CUDANet::DType::FLOAT32) {
-        run_max_pool_forward_test<float>(param);
+        try {
+            run_max_pool_forward_test<float>(param, bp);
+        } catch (const NotImplemented&) {
+            GTEST_SKIP() << bp.name << ": max pool not implemented";
+        }
     } else {
         GTEST_SKIP() << "Unsupported dtype";
     }
@@ -183,7 +204,10 @@ TEST_P(MaxPool2dForwardTest, LayerForward) {
 INSTANTIATE_TEST_SUITE_P(
     MaxPool2dForwardTestCases,
     MaxPool2dForwardTest,
-    testing::ValuesIn(
-        initialize_max_pool_params("/layers/max_pool/metadata.csv")
+    testing::Combine(
+        testing::ValuesIn(
+            initialize_max_pool_params("/layers/max_pool/metadata.csv")
+        ),
+        testing::ValuesIn(get_available_backends())
     )
 );

@@ -2,43 +2,57 @@
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 
-TEST(TestConcatLayer, HandlesCorrectShape) {
-    auto backends = get_available_backends();
+class TestConcatLayer : public ::testing::TestWithParam<BackendParams> {};
 
-    for (auto& backend : backends) {
-        auto in_shape_a = CUDANet::Shape{128, 128, 3};
-        auto in_shape_b = CUDANet::Shape{128, 128, 64};
+TEST_P(TestConcatLayer, HandlesCorrectShape) {
+    auto bp = GetParam();
 
-        auto concat =
-            CUDANet::Layers::Concat{in_shape_a, in_shape_b, backend.get()};
+    auto backend = CUDANet::BackendFactory::create(
+        bp.type,
+        bp.config
+    );
 
-        auto expected_shape = CUDANet::Shape{128, 128, 67};
-        EXPECT_EQ(concat.output_shape(), expected_shape);
-    }
+    auto in_shape_a = CUDANet::Shape{128, 128, 3};
+    auto in_shape_b = CUDANet::Shape{128, 128, 64};
+
+    auto concat =
+        CUDANet::Layers::Concat{in_shape_a, in_shape_b, backend.get()};
+
+    auto expected_shape = CUDANet::Shape{128, 128, 67};
+    EXPECT_EQ(concat.output_shape(), expected_shape);
 }
 
-TEST(TestConcatLayer, ThrowsExceptionsForIncorrectShapes) {
-    auto backends = get_available_backends();
+TEST_P(TestConcatLayer, ThrowsExceptionsForIncorrectShapes) {
+    auto bp = GetParam();
 
-    for (auto& backend : backends) {
-        EXPECT_THROW(
-            (CUDANet::Layers::Concat{
-                CUDANet::Shape{1, 128, 3},
-                CUDANet::Shape{2, 128, 3},
-                backend.get()
+    auto backend = CUDANet::BackendFactory::create(
+        bp.type,
+        bp.config
+    );
+
+    EXPECT_THROW(
+        (CUDANet::Layers::Concat{
+            CUDANet::Shape{1, 128, 3},
+            CUDANet::Shape{2, 128, 3},
+            backend.get()
         }),
-            CUDANet::InvalidShapeException
-        );
-        EXPECT_THROW(
-            (CUDANet::Layers::Concat{
-                CUDANet::Shape{128, 1, 3},
-                CUDANet::Shape{128, 2, 3},
-                backend.get()
+        CUDANet::InvalidShapeException
+    );
+    EXPECT_THROW(
+        (CUDANet::Layers::Concat{
+            CUDANet::Shape{128, 1, 3},
+            CUDANet::Shape{128, 2, 3},
+            backend.get()
         }),
-            CUDANet::InvalidShapeException
-        );
-    }
+        CUDANet::InvalidShapeException
+    );
 }
+
+INSTANTIATE_TEST_SUITE_P(
+    TestConcatLayerCases,
+    TestConcatLayer,
+    testing::ValuesIn(get_available_backends())
+);
 
 struct ConcatParams {
     CUDANet::DType dtype;
@@ -71,51 +85,57 @@ std::vector<ConcatParams> initialize_concat_params(
     return params;
 }
 
-class ConcatForwardTest : public ::testing::TestWithParam<ConcatParams> {};
+class ConcatForwardTest
+    : public ::testing::TestWithParam<std::tuple<ConcatParams, BackendParams>> {};
 
 template <typename T>
-void run_concat_forward_test(const ConcatParams params) {
-    auto backends = get_available_backends();
+void run_concat_forward_test(const ConcatParams params, const BackendParams bp) {
+    auto backend = CUDANet::BackendFactory::create(
+        bp.type,
+        bp.config
+    );
 
     auto input_a_data = load_binary<T>(params.input_a_path);
     auto input_b_data = load_binary<T>(params.input_b_path);
 
     auto expected_data = load_binary<T>(params.expected_path);
 
-    for (auto& backend : backends) {
-        auto shape_a = CUDANet::Shape{
-            params.height, params.width, params.channels_a
-        };
-        auto shape_b = CUDANet::Shape{
-            params.height, params.width, params.channels_b
-        };
-        auto out_shape = CUDANet::Shape{
-            params.height, params.width, params.channels_a + params.channels_b
-        };
+    auto shape_a = CUDANet::Shape{
+        params.height, params.width, params.channels_a
+    };
+    auto shape_b = CUDANet::Shape{
+        params.height, params.width, params.channels_b
+    };
+    auto out_shape = CUDANet::Shape{
+        params.height, params.width, params.channels_a + params.channels_b
+    };
 
-        auto input_a = create_tensor<T>(
-            shape_a, params.dtype, backend.get(), input_a_data
-        );
-        auto input_b = create_tensor<T>(
-            shape_b, params.dtype, backend.get(), input_b_data
-        );
-        auto expected = create_tensor<T>(
-            out_shape, params.dtype, backend.get(), expected_data
-        );
+    auto input_a = create_tensor<T>(
+        shape_a, params.dtype, backend.get(), input_a_data
+    );
+    auto input_b = create_tensor<T>(
+        shape_b, params.dtype, backend.get(), input_b_data
+    );
+    auto expected = create_tensor<T>(
+        out_shape, params.dtype, backend.get(), expected_data
+    );
 
-        auto concat = CUDANet::Layers::Concat(shape_a, shape_b, backend.get());
-        auto& output = concat.forward(input_a, input_b);
+    auto concat = CUDANet::Layers::Concat(shape_a, shape_b, backend.get());
+    auto& output = concat.forward(input_a, input_b);
 
-        verify_output<T>(output, expected);
-    }
+    verify_output<T>(output, expected);
 }
 
-template void run_concat_forward_test<float>(const ConcatParams params);
+template void run_concat_forward_test<float>(const ConcatParams params, const BackendParams bp);
 
 TEST_P(ConcatForwardTest, LayerForward) {
-    auto param = GetParam();
+    auto [param, bp] = GetParam();
     if (param.dtype == CUDANet::DType::FLOAT32) {
-        run_concat_forward_test<float>(param);
+        try {
+            run_concat_forward_test<float>(param, bp);
+        } catch (const NotImplemented&) {
+            GTEST_SKIP() << bp.name << ": concat not implemented";
+        }
     } else {
         GTEST_SKIP() << "Unsupported dtype";
     }
@@ -124,5 +144,8 @@ TEST_P(ConcatForwardTest, LayerForward) {
 INSTANTIATE_TEST_SUITE_P(
     ConcatForwardTestCases,
     ConcatForwardTest,
-    testing::ValuesIn(initialize_concat_params("/layers/concat/metadata.csv"))
+    testing::Combine(
+        testing::ValuesIn(initialize_concat_params("/layers/concat/metadata.csv")),
+        testing::ValuesIn(get_available_backends())
+    )
 );

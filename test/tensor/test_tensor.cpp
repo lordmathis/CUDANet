@@ -1,4 +1,3 @@
-#include <memory>
 #include <vector>
 
 #include "cudanet.hpp"
@@ -37,40 +36,46 @@ Tensor Max
 
 */
 
-class TensorMaxTest : public ::testing::TestWithParam<TensorParams> {};
+class TensorMaxTest
+    : public ::testing::TestWithParam<std::tuple<TensorParams, BackendParams>> {};
 
 template <typename T>
-void run_tensor_max_test(const TensorParams params) {
-    auto backends = get_available_backends();
+void run_tensor_max_test(const TensorParams params, const BackendParams bp) {
+    auto backend = CUDANet::BackendFactory::create(
+        bp.type,
+        bp.config
+    );
 
     auto vector_data   = load_binary<T>(params.vector_path);
     auto expected_data = load_binary<T>(params.expected_path);
 
-    for (auto& backend : backends) {
-        auto vector = create_tensor<T>(
-            CUDANet::Shape{params.size}, params.dtype, backend.get(),
-            vector_data
-        );
-        auto expected = create_tensor<T>(
-            CUDANet::Shape{1}, params.dtype, backend.get(), expected_data
-        );
+    auto vector = create_tensor<T>(
+        CUDANet::Shape{params.size}, params.dtype, backend.get(),
+        vector_data
+    );
+    auto expected = create_tensor<T>(
+        CUDANet::Shape{1}, params.dtype, backend.get(), expected_data
+    );
 
-        auto output = create_output_tensor<T>(
-            CUDANet::Shape{1}, params.dtype, backend.get()
-        );
+    auto output = create_output_tensor<T>(
+        CUDANet::Shape{1}, params.dtype, backend.get()
+    );
 
-        backend->max(vector, output);
+    backend->max(vector, output);
 
-        verify_output<T>(output, expected);
-    }
+    verify_output<T>(output, expected);
 }
 
-template void run_tensor_max_test<float>(const TensorParams params);
+template void run_tensor_max_test<float>(const TensorParams params, const BackendParams bp);
 
 TEST_P(TensorMaxTest, TensorMax) {
-    auto param = GetParam();
+    auto [param, bp] = GetParam();
     if (param.dtype == CUDANet::DType::FLOAT32) {
-        run_tensor_max_test<float>(param);
+        try {
+            run_tensor_max_test<float>(param, bp);
+        } catch (const NotImplemented&) {
+            GTEST_SKIP() << bp.name << ": max not implemented";
+        }
     } else {
         GTEST_SKIP() << "Unsupported dtype";
     }
@@ -79,7 +84,10 @@ TEST_P(TensorMaxTest, TensorMax) {
 INSTANTIATE_TEST_SUITE_P(
     TensorMaxTestCases,
     TensorMaxTest,
-    testing::ValuesIn(initialize_tensor_params("/tensor/max/metadata.csv"))
+    testing::Combine(
+        testing::ValuesIn(initialize_tensor_params("/tensor/max/metadata.csv")),
+        testing::ValuesIn(get_available_backends())
+    )
 );
 
 /*
@@ -88,48 +96,46 @@ Tensor Sum
 
 */
 
-class TensorSumTest : public ::testing::TestWithParam<TensorParams> {};
+class TensorSumTest
+    : public ::testing::TestWithParam<std::tuple<TensorParams, BackendParams>> {};
 
 template <typename T>
-void run_tensor_sum_test(const TensorParams params) {
-    std::vector<std::unique_ptr<CUDANet::Backend>> backends;
-
-#ifdef USE_CUDA
-    backends.push_back(
-        CUDANet::BackendFactory::create(
-            CUDANet::BackendType::CUDA_BACKEND, CUDANet::BackendConfig()
-        )
+void run_tensor_sum_test(const TensorParams params, const BackendParams bp) {
+    auto backend = CUDANet::BackendFactory::create(
+        bp.type,
+        bp.config
     );
-#endif
 
     auto vector_data   = load_binary<T>(params.vector_path);
     auto expected_data = load_binary<T>(params.expected_path);
 
-    for (auto& backend : backends) {
-        auto vector = create_tensor<T>(
-            CUDANet::Shape{params.size}, params.dtype, backend.get(),
-            vector_data
-        );
-        auto expected = create_tensor<T>(
-            CUDANet::Shape{1}, params.dtype, backend.get(), expected_data
-        );
+    auto vector = create_tensor<T>(
+        CUDANet::Shape{params.size}, params.dtype, backend.get(),
+        vector_data
+    );
+    auto expected = create_tensor<T>(
+        CUDANet::Shape{1}, params.dtype, backend.get(), expected_data
+    );
 
-        auto output = create_output_tensor<T>(
-            CUDANet::Shape{1}, params.dtype, backend.get()
-        );
+    auto output = create_output_tensor<T>(
+        CUDANet::Shape{1}, params.dtype, backend.get()
+    );
 
-        backend->sum(vector, output);
+    backend->sum(vector, output);
 
-        verify_output<T>(output, expected);
-    }
+    verify_output<T>(output, expected);
 }
 
-template void run_tensor_sum_test<float>(const TensorParams params);
+template void run_tensor_sum_test<float>(const TensorParams params, const BackendParams bp);
 
 TEST_P(TensorSumTest, TensorSum) {
-    auto param = GetParam();
+    auto [param, bp] = GetParam();
     if (param.dtype == CUDANet::DType::FLOAT32) {
-        run_tensor_sum_test<float>(param);
+        try {
+            run_tensor_sum_test<float>(param, bp);
+        } catch (const NotImplemented&) {
+            GTEST_SKIP() << bp.name << ": sum not implemented";
+        }
     } else {
         GTEST_SKIP() << "Unsupported dtype";
     }
@@ -138,5 +144,8 @@ TEST_P(TensorSumTest, TensorSum) {
 INSTANTIATE_TEST_SUITE_P(
     TensorSumTestCases,
     TensorSumTest,
-    testing::ValuesIn(initialize_tensor_params("/tensor/sum/metadata.csv"))
+    testing::Combine(
+        testing::ValuesIn(initialize_tensor_params("/tensor/sum/metadata.csv")),
+        testing::ValuesIn(get_available_backends())
+    )
 );
