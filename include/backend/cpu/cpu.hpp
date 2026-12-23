@@ -72,15 +72,15 @@ class CPU : public Backend {
         CUDANet::Shape         output_shape
     ) override;
 
-    // CUDANet::Tensor& avg_pool2d(
-    //     const CUDANet::Tensor& input,
-    //     CUDANet::Tensor&       output,
-    //     CUDANet::Shape         input_shape,
-    //     CUDANet::Shape         pool_shape,
-    //     CUDANet::Shape         stride_shape,
-    //     CUDANet::Shape         padding_shape,
-    //     CUDANet::Shape         output_shape
-    // ) override;
+    CUDANet::Tensor& avg_pool2d(
+        const CUDANet::Tensor& input,
+        CUDANet::Tensor&       output,
+        CUDANet::Shape         input_shape,
+        CUDANet::Shape         pool_shape,
+        CUDANet::Shape         stride_shape,
+        CUDANet::Shape         padding_shape,
+        CUDANet::Shape         output_shape
+    ) override;
 
     // CUDANet::Tensor& batch_norm(
     //     const CUDANet::Tensor& input,
@@ -176,16 +176,16 @@ class CPU : public Backend {
         CUDANet::Shape         output_shape
     );
 
-    // template <typename T>
-    // CUDANet::Tensor& avg_pool2d_impl(
-    //     const CUDANet::Tensor& input,
-    //     CUDANet::Tensor&       output,
-    //     CUDANet::Shape         input_shape,
-    //     CUDANet::Shape         pool_shape,
-    //     CUDANet::Shape         stride_shape,
-    //     CUDANet::Shape         padding_shape,
-    //     CUDANet::Shape         output_shape
-    // );
+    template <typename T>
+    CUDANet::Tensor& avg_pool2d_impl(
+        const CUDANet::Tensor& input,
+        CUDANet::Tensor&       output,
+        CUDANet::Shape         input_shape,
+        CUDANet::Shape         pool_shape,
+        CUDANet::Shape         stride_shape,
+        CUDANet::Shape         padding_shape,
+        CUDANet::Shape         output_shape
+    );
 
     // template <typename T>
     // CUDANet::Tensor& batch_norm_impl(
