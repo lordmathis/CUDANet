@@ -30,16 +30,16 @@ BatchNorm2d::BatchNorm2d(
     epsilon = CUDANet::Tensor({1}, dtype, backend);
     epsilon.set_data(&eps);
 
-    running_mean = CUDANet::Tensor({in_shape[2]}, dtype, backend);
+    running_mean = CUDANet::Tensor({in_shape[0]}, dtype, backend);
     running_mean.zero();
 
-    running_var = CUDANet::Tensor({in_shape[2]}, dtype, backend);
+    running_var = CUDANet::Tensor({in_shape[0]}, dtype, backend);
     running_var.fill(1);
 
-    weights = CUDANet::Tensor({in_shape[2]}, dtype, backend);
+    weights = CUDANet::Tensor({in_shape[0]}, dtype, backend);
     weights.fill(1);
 
-    biases = CUDANet::Tensor({in_shape[2]}, dtype, backend);
+    biases = CUDANet::Tensor({in_shape[0]}, dtype, backend);
     biases.zero();
 
     output = CUDANet::Tensor(in_shape, dtype, backend);

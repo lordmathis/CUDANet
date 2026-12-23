@@ -207,9 +207,9 @@ CUDANet::Tensor& CUDA::conv2d_impl(
 ) {
     dim3 block(8, 8, 8);
     dim3 grid(
-        (out_shape[1] + block.x - 1) / block.x,
-        (out_shape[0] + block.y - 1) / block.y,
-        (out_shape[2] + block.z - 1) / block.z
+        (out_shape[2] + block.x - 1) / block.x,
+        (out_shape[1] + block.y - 1) / block.y,
+        (out_shape[0] + block.z - 1) / block.z
     );
 
     Kernels::convolution<<<grid, block>>>(
@@ -267,9 +267,9 @@ CUDANet::Tensor& CUDA::max_pool2d_impl(
 ) {
     dim3 block(8, 8, 8);
     dim3 grid(
-        (output_shape[1] + block.x - 1) / block.x,
-        (output_shape[0] + block.y - 1) / block.y,
-        (output_shape[2] + block.z - 1) / block.z
+        (output_shape[2] + block.x - 1) / block.x,
+        (output_shape[1] + block.y - 1) / block.y,
+        (output_shape[0] + block.z - 1) / block.z
     );
 
     Kernels::max_pool<<<grid, block>>>(
@@ -327,9 +327,9 @@ CUDANet::Tensor& CUDA::avg_pool2d_impl(
 ) {
     dim3 block(8, 8, 8);
     dim3 grid(
-        (output_shape[1] + block.x - 1) / block.x,
-        (output_shape[0] + block.y - 1) / block.y,
-        (output_shape[2] + block.z - 1) / block.z
+        (output_shape[2] + block.x - 1) / block.x,
+        (output_shape[1] + block.y - 1) / block.y,
+        (output_shape[0] + block.z - 1) / block.z
     );
 
     Kernels::avg_pool<<<grid, block>>>(
@@ -389,39 +389,39 @@ CUDANet::Tensor& CUDA::batch_norm_impl(
     CUDANet::Tensor&       epsilon
 ) {
     auto gridSize =
-        (input_shape[0] * input_shape[1] + BLOCK_SIZE - 1) / BLOCK_SIZE;
+        (input_shape[1] * input_shape[2] + BLOCK_SIZE - 1) / BLOCK_SIZE;
 
-    for (int i = 0; i < input_shape[2]; i++) {
+    for (int i = 0; i < input_shape[0]; i++) {
         // Subtract mean from input
         Kernels::vec_scalar_sub<<<gridSize, BLOCK_SIZE>>>(
-            static_cast<const T*>(input.device_ptr()) + i * input_shape[0] * input_shape[1],
-            static_cast<T*>(output.device_ptr()) + i * input_shape[0] * input_shape[1],
-            &static_cast<T*>(running_mean.device_ptr())[i], input_shape[0] * input_shape[1]
+            static_cast<const T*>(input.device_ptr()) + i * input_shape[1] * input_shape[2],
+            static_cast<T*>(output.device_ptr()) + i * input_shape[1] * input_shape[2],
+            &static_cast<T*>(running_mean.device_ptr())[i], input_shape[1] * input_shape[2]
         );
         CUDA_CHECK(cudaGetLastError());
 
         // Divide by sqrt(running_var + epsilon)
         Kernels::vec_scale<<<gridSize, BLOCK_SIZE>>>(
-            static_cast<T*>(output.device_ptr()) + i * input_shape[0] * input_shape[1],
-            static_cast<T*>(output.device_ptr()) + i * input_shape[0] * input_shape[1],
+            static_cast<T*>(output.device_ptr()) + i * input_shape[1] * input_shape[2],
+            static_cast<T*>(output.device_ptr()) + i * input_shape[1] * input_shape[2],
             &static_cast<T*>(running_var.device_ptr())[i], static_cast<T*>(epsilon.device_ptr()),
-            input_shape[0] * input_shape[1]
+            input_shape[1] * input_shape[2]
         );
         CUDA_CHECK(cudaGetLastError());
 
         // Multiply by weights
         Kernels::vec_scalar_mul<<<gridSize, BLOCK_SIZE>>>(
-            static_cast<T*>(output.device_ptr()) + i * input_shape[0] * input_shape[1],
-            static_cast<T*>(output.device_ptr()) + i * input_shape[0] * input_shape[1],
-            &static_cast<T*>(weights.device_ptr())[i], input_shape[0] * input_shape[1]
+            static_cast<T*>(output.device_ptr()) + i * input_shape[1] * input_shape[2],
+            static_cast<T*>(output.device_ptr()) + i * input_shape[1] * input_shape[2],
+            &static_cast<T*>(weights.device_ptr())[i], input_shape[1] * input_shape[2]
         );
         CUDA_CHECK(cudaGetLastError());
 
         // Add biases
         Kernels::vec_scalar_add<<<gridSize, BLOCK_SIZE>>>(
-            static_cast<T*>(output.device_ptr()) + i * input_shape[0] * input_shape[1],
-            static_cast<T*>(output.device_ptr()) + i * input_shape[0] * input_shape[1],
-            &static_cast<T*>(biases.device_ptr())[i], input_shape[0] * input_shape[1]
+            static_cast<T*>(output.device_ptr()) + i * input_shape[1] * input_shape[2],
+            static_cast<T*>(output.device_ptr()) + i * input_shape[1] * input_shape[2],
+            &static_cast<T*>(biases.device_ptr())[i], input_shape[1] * input_shape[2]
         );
         CUDA_CHECK(cudaGetLastError());
     }

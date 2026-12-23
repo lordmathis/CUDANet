@@ -48,13 +48,13 @@ Conv2d::Conv2d(
     this->dtype = dtype;
 
     out_shape = {
-        (in_shape[0] - kernel_shape[0] + 2 * padding_shape[0]) /
+        kernel_shape[0],
+        (in_shape[1] - kernel_shape[1] + 2 * padding_shape[0]) /
                 stride_shape[0] +
             1,
-        (in_shape[1] - kernel_shape[1] + 2 * padding_shape[1]) /
+        (in_shape[2] - kernel_shape[2] + 2 * padding_shape[1]) /
                 stride_shape[1] +
-            1,
-        kernel_shape[2]
+            1
     };
 
     output = CUDANet::Tensor(
@@ -64,12 +64,12 @@ Conv2d::Conv2d(
 
     weights = CUDANet::Tensor(
         Shape{
-            kernel_shape[0], kernel_shape[1], kernel_shape[2], in_shape[2]
+            kernel_shape[0], in_shape[0], kernel_shape[1], kernel_shape[2]
         },
         dtype, backend
     );
     biases = CUDANet::Tensor(
-        Shape{kernel_shape[2]}, dtype, backend
+        Shape{kernel_shape[0]}, dtype, backend
     );
 
     weights.zero();

@@ -12,13 +12,13 @@ TEST_P(TestConcatLayer, HandlesCorrectShape) {
         bp.config
     );
 
-    auto in_shape_a = CUDANet::Shape{128, 128, 3};
-    auto in_shape_b = CUDANet::Shape{128, 128, 64};
+    auto in_shape_a = CUDANet::Shape{3, 128, 128};
+    auto in_shape_b = CUDANet::Shape{64, 128, 128};
 
     auto concat =
         CUDANet::Layers::Concat{in_shape_a, in_shape_b, backend.get()};
 
-    auto expected_shape = CUDANet::Shape{128, 128, 67};
+    auto expected_shape = CUDANet::Shape{67, 128, 128};
     EXPECT_EQ(concat.output_shape(), expected_shape);
 }
 
@@ -32,16 +32,16 @@ TEST_P(TestConcatLayer, ThrowsExceptionsForIncorrectShapes) {
 
     EXPECT_THROW(
         (CUDANet::Layers::Concat{
-            CUDANet::Shape{1, 128, 3},
-            CUDANet::Shape{2, 128, 3},
+            CUDANet::Shape{3, 1, 128},
+            CUDANet::Shape{3, 2, 128},
             backend.get()
         }),
         CUDANet::InvalidShapeException
     );
     EXPECT_THROW(
         (CUDANet::Layers::Concat{
-            CUDANet::Shape{128, 1, 3},
-            CUDANet::Shape{128, 2, 3},
+            CUDANet::Shape{3, 128, 1},
+            CUDANet::Shape{3, 128, 2},
             backend.get()
         }),
         CUDANet::InvalidShapeException
@@ -101,13 +101,13 @@ void run_concat_forward_test(const ConcatParams params, const BackendParams bp) 
     auto expected_data = load_binary<T>(params.expected_path);
 
     auto shape_a = CUDANet::Shape{
-        params.height, params.width, params.channels_a
+        params.channels_a, params.height, params.width
     };
     auto shape_b = CUDANet::Shape{
-        params.height, params.width, params.channels_b
+        params.channels_b, params.height, params.width
     };
     auto out_shape = CUDANet::Shape{
-        params.height, params.width, params.channels_a + params.channels_b
+        params.channels_a + params.channels_b, params.height, params.width
     };
 
     auto input_a = create_tensor<T>(

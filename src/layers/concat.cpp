@@ -7,14 +7,14 @@ Concat::Concat(const CUDANet::Shape a_shape, const CUDANet::Shape b_shape, CUDAN
 
 Concat::Concat(const CUDANet::Shape a_shape, const CUDANet::Shape b_shape, CUDANet::DType dtype, CUDANet::Backend *backend)
     : a_shape(a_shape), b_shape(b_shape), backend(backend), dtype(dtype) {
-    if (a_shape[0] != b_shape[0] || a_shape[1] != b_shape[1]) {
+    if (a_shape[1] != b_shape[1] || a_shape[2] != b_shape[2]) {
         throw InvalidShapeException(
             "Concat requires matching height and width dimensions", a_shape,
             b_shape
         );
     }
 
-    out_shape = {a_shape[0], a_shape[1], a_shape[2] + b_shape[2]};
+    out_shape = {a_shape[0] + b_shape[0], a_shape[1], a_shape[2]};
     output = CUDANet::Tensor(out_shape, dtype, backend);
 }
 

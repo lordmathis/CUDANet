@@ -12,7 +12,7 @@ TEST_P(TestAvgPool2dLayer, HandlesCorrectShape) {
         bp.config
     );
 
-    auto input_shape   = CUDANet::Shape{128, 128, 3};
+    auto input_shape   = CUDANet::Shape{3, 128, 128};
     auto pool_shape    = CUDANet::Shape{2, 2};
     auto stride_shape  = CUDANet::Shape{2, 2};
     auto padding_shape = CUDANet::Shape{0, 0};
@@ -24,7 +24,7 @@ TEST_P(TestAvgPool2dLayer, HandlesCorrectShape) {
 
     EXPECT_EQ(avg_pool.input_shape(), input_shape);
 
-    auto expected_output_shape = CUDANet::Shape{64, 64, 3};
+    auto expected_output_shape = CUDANet::Shape{3, 64, 64};
     EXPECT_EQ(avg_pool.output_shape(), expected_output_shape);
 
     auto dtype      = backend.get()->get_default_dtype();
@@ -60,7 +60,7 @@ TEST_P(TestAvgPool2dLayer, ThrowsExceptionsForIncorrectShapes) {
         CUDANet::InvalidShapeException
     );
 
-    auto input_shape = CUDANet::Shape{8, 8, 3};
+    auto input_shape = CUDANet::Shape{3, 8, 8};
 
     EXPECT_THROW(
         (CUDANet::Layers::AvgPool2d{
@@ -161,7 +161,7 @@ void run_avg_pool_forward_test(const AvgPool2dParams params, const BackendParams
     auto input_data = load_binary<T>(params.input_path);
     auto expected_data = load_binary<T>(params.expected_path);
 
-    auto input_shape = CUDANet::Shape{params.input_0, params.input_1, params.input_2};
+    auto input_shape = CUDANet::Shape{params.input_2, params.input_0, params.input_1};
     auto pool_shape = CUDANet::Shape{params.pool_0, params.pool_1};
     auto stride_shape = CUDANet::Shape{params.stride_0, params.stride_1};
     auto padding_shape = CUDANet::Shape{params.padding_0, params.padding_1};
@@ -232,9 +232,9 @@ TEST_P(TestAdaptiveAvgPool2dLayer, ComputesPoolStridePaddingFromOutputShape) {
     };
 
     std::vector<Expected> cases = {
-        {{8, 8, 3}, {2, 2, 3}, {4, 4}, {4, 4}, {1, 1}},
-        {{224, 224, 3}, {7, 7, 3}, {32, 32}, {32, 32}, {15, 15}},
-        {{7, 7, 1}, {3, 3, 1}, {3, 3}, {2, 2}, {1, 1}},
+        {{3, 8, 8}, {3, 2, 2}, {4, 4}, {4, 4}, {1, 1}},
+        {{3, 224, 224}, {3, 7, 7}, {32, 32}, {32, 32}, {15, 15}},
+        {{1, 7, 7}, {1, 3, 3}, {3, 3}, {2, 2}, {1, 1}},
     };
 
     for (const auto& case_ : cases) {

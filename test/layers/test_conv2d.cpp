@@ -12,8 +12,8 @@ TEST_P(TestConv2dLayer, HandlesCorrectShape) {
         bp.config
     );
 
-    auto input_shape   = CUDANet::Shape{128, 128, 3};
-    auto kernel_shape  = CUDANet::Shape{5, 5, 64};
+    auto input_shape   = CUDANet::Shape{3, 128, 128};
+    auto kernel_shape  = CUDANet::Shape{64, 5, 5};
     auto stride_shape  = CUDANet::Shape{2, 2};
     auto padding_shape = CUDANet::Shape{2, 2};
 
@@ -28,25 +28,25 @@ TEST_P(TestConv2dLayer, HandlesCorrectShape) {
     EXPECT_EQ(
         conv2d.get_weights_size(), dtype_size * kernel_shape[0] *
                                        kernel_shape[1] * kernel_shape[2] *
-                                       input_shape[2]
+                                       input_shape[0]
     );
-    EXPECT_EQ(conv2d.get_biases_size(), dtype_size * kernel_shape[2]);
+    EXPECT_EQ(conv2d.get_biases_size(), dtype_size * kernel_shape[0]);
 
     auto output_shape = conv2d.output_shape();
     EXPECT_EQ(output_shape.ndim, 3);
+    EXPECT_EQ(output_shape[0], kernel_shape[0]);
     EXPECT_EQ(
-        output_shape[0],
-        (input_shape[0] - kernel_shape[0] + 2 * padding_shape[0]) /
+        output_shape[1],
+        (input_shape[1] - kernel_shape[1] + 2 * padding_shape[0]) /
                 stride_shape[0] +
             1
     );
     EXPECT_EQ(
-        output_shape[1],
-        (input_shape[1] - kernel_shape[1] + 2 * padding_shape[1]) /
+        output_shape[2],
+        (input_shape[2] - kernel_shape[2] + 2 * padding_shape[1]) /
                 stride_shape[1] +
             1
     );
-    EXPECT_EQ(output_shape[2], kernel_shape[2]);
 }
 
 TEST_P(TestConv2dLayer, ThrowsExceptionsForIncorrectShapes) {
@@ -57,7 +57,7 @@ TEST_P(TestConv2dLayer, ThrowsExceptionsForIncorrectShapes) {
         bp.config
     );
 
-    auto kernel_shape  = CUDANet::Shape{3, 3, 16};
+    auto kernel_shape  = CUDANet::Shape{16, 3, 3};
     auto stride_shape  = CUDANet::Shape{1, 1};
     auto padding_shape = CUDANet::Shape{0, 0};
 
@@ -72,7 +72,7 @@ TEST_P(TestConv2dLayer, ThrowsExceptionsForIncorrectShapes) {
         CUDANet::InvalidShapeException
     );
 
-    auto input_shape = CUDANet::Shape{8, 8, 3};
+    auto input_shape = CUDANet::Shape{3, 8, 8};
 
     EXPECT_THROW(
         (CUDANet::Layers::Conv2d{
@@ -181,8 +181,8 @@ void run_conv2d_forward_test(const Conv2dParams params, const BackendParams bp) 
     auto input_data    = load_binary<T>(params.input_path);
     auto expected_data = load_binary<T>(params.expected_path);
 
-    auto input_shape = CUDANet::Shape{params.input_0, params.input_1, params.input_2};
-    auto kernel_shape = CUDANet::Shape{params.kernel_0, params.kernel_1, params.kernel_2};
+    auto input_shape = CUDANet::Shape{params.input_2, params.input_0, params.input_1};
+    auto kernel_shape = CUDANet::Shape{params.kernel_2, params.kernel_0, params.kernel_1};
     auto stride_shape = CUDANet::Shape{params.stride_0, params.stride_1};
     auto padding_shape = CUDANet::Shape{params.padding_0, params.padding_1};
 

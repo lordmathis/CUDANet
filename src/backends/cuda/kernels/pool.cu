@@ -27,7 +27,7 @@ __global__ void Kernels::max_pool(
     int i = blockDim.y * blockIdx.y + threadIdx.y;
     int c = blockDim.z * blockIdx.z + threadIdx.z;
 
-    if (i >= output_shape[0] || j >= output_shape[1] || c >= output_shape[2]) {
+    if (c >= output_shape[0] || i >= output_shape[1] || j >= output_shape[2]) {
         return;
     }
 
@@ -38,10 +38,10 @@ __global__ void Kernels::max_pool(
             int inputRow = i * stride_shape[0] + k - padding_shape[0];
             int inputCol = j * stride_shape[1] + l - padding_shape[1];
 
-            if (inputRow >= 0 && inputRow < input_shape[0] && inputCol >= 0 &&
-                inputCol < input_shape[1]) {
-                int inputIndex = c * input_shape[0] * input_shape[1] +
-                                 inputRow * input_shape[1] + inputCol;
+            if (inputRow >= 0 && inputRow < input_shape[1] && inputCol >= 0 &&
+                inputCol < input_shape[2]) {
+                int inputIndex = c * input_shape[1] * input_shape[2] +
+                                 inputRow * input_shape[2] + inputCol;
                 if (d_input[inputIndex] > max) {
                     max = d_input[inputIndex];
                 }
@@ -50,7 +50,7 @@ __global__ void Kernels::max_pool(
     }
 
     d_output
-        [c * output_shape[0] * output_shape[1] + i * output_shape[1] + j] =
+        [c * output_shape[1] * output_shape[2] + i * output_shape[2] + j] =
             max;
 }
 
@@ -78,7 +78,7 @@ __global__ void Kernels::avg_pool(
     int i = blockDim.y * blockIdx.y + threadIdx.y;
     int c = blockDim.z * blockIdx.z + threadIdx.z;
 
-    if (i >= output_shape[0] || j >= output_shape[1] || c >= output_shape[2]) {
+    if (c >= output_shape[0] || i >= output_shape[1] || j >= output_shape[2]) {
         return;
     }
 
@@ -89,16 +89,16 @@ __global__ void Kernels::avg_pool(
             int inputRow = i * stride_shape[0] + k - padding_shape[0];
             int inputCol = j * stride_shape[1] + l - padding_shape[1];
 
-            if (inputRow >= 0 && inputRow < input_shape[0] && inputCol >= 0 &&
-                inputCol < input_shape[1]) {
-                int inputIndex = c * input_shape[0] * input_shape[1] +
-                                 inputRow * input_shape[1] + inputCol;
+            if (inputRow >= 0 && inputRow < input_shape[1] && inputCol >= 0 &&
+                inputCol < input_shape[2]) {
+                int inputIndex = c * input_shape[1] * input_shape[2] +
+                                 inputRow * input_shape[2] + inputCol;
                 sum += d_input[inputIndex];
             }
         }
     }
 
     d_output
-        [c * output_shape[0] * output_shape[1] + i * output_shape[1] + j] =
+        [c * output_shape[1] * output_shape[2] + i * output_shape[2] + j] =
             sum / (pool_shape[0] * pool_shape[1]);
 }

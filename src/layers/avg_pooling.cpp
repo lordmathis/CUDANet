@@ -46,15 +46,15 @@ AvgPool2d::AvgPool2d(
     this->dtype = dtype;
 
     out_shape = {
-        (in_shape[0] + 2 * padding_shape[0] - pool_shape[0]) / stride_shape[0] +
+        in_shape[0],
+        (in_shape[1] + 2 * padding_shape[0] - pool_shape[0]) / stride_shape[0] +
             1,
-        (in_shape[1] + 2 * padding_shape[1] - pool_shape[1]) / stride_shape[1] +
-            1,
-        in_shape[2]
+        (in_shape[2] + 2 * padding_shape[1] - pool_shape[1]) / stride_shape[1] +
+            1
     };
 
     output = CUDANet::Tensor(
-        Shape{out_shape[0] * out_shape[1] * out_shape[2]},
+        Shape{out_shape[0], out_shape[1], out_shape[2]},
         dtype, backend
     );
 }
@@ -132,18 +132,18 @@ AdaptiveAvgPool2d::AdaptiveAvgPool2d(
         input_shape,
         // pool_shape
         {
-            input_shape[0] - (output_shape[0] - 1) * (input_shape[0] / output_shape[0]),
-            input_shape[1] - (output_shape[1] - 1) * (input_shape[1] / output_shape[1])
+            input_shape[1] - (output_shape[1] - 1) * (input_shape[1] / output_shape[1]),
+            input_shape[2] - (output_shape[2] - 1) * (input_shape[2] / output_shape[2])
         },
         // stride_shape
         {
-            input_shape[0] / output_shape[0],
-            input_shape[1] / output_shape[1]
+            input_shape[1] / output_shape[1],
+            input_shape[2] / output_shape[2]
         },
         // padding_shape
         {
-            (input_shape[0] - (output_shape[0] - 1) * (input_shape[0] / output_shape[0]) - 1) / 2,
-            (input_shape[1] - (output_shape[1] - 1) * (input_shape[1] / output_shape[1]) - 1) / 2
+            (input_shape[1] - (output_shape[1] - 1) * (input_shape[1] / output_shape[1]) - 1) / 2,
+            (input_shape[2] - (output_shape[2] - 1) * (input_shape[2] / output_shape[2]) - 1) / 2
         },
         dtype,
         backend
@@ -151,7 +151,7 @@ AdaptiveAvgPool2d::AdaptiveAvgPool2d(
     out_shape = output_shape;
 
     output = CUDANet::Tensor(
-        Shape{out_shape[0] * out_shape[1] * out_shape[2]},
+        Shape{out_shape[0], out_shape[1], out_shape[2]},
         dtype, backend
     );
 }
