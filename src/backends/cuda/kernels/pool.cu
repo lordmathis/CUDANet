@@ -35,15 +35,15 @@ __global__ void Kernels::max_pool(
 
     for (int k = 0; k < pool_shape[0]; k++) {
         for (int l = 0; l < pool_shape[1]; l++) {
-            int inputRow = i * stride_shape[0] + k - padding_shape[0];
-            int inputCol = j * stride_shape[1] + l - padding_shape[1];
+            int input_row = i * stride_shape[0] + k - padding_shape[0];
+            int input_col = j * stride_shape[1] + l - padding_shape[1];
 
-            if (inputRow >= 0 && inputRow < input_shape[1] && inputCol >= 0 &&
-                inputCol < input_shape[2]) {
-                int inputIndex = c * input_shape[1] * input_shape[2] +
-                                 inputRow * input_shape[2] + inputCol;
-                if (d_input[inputIndex] > max) {
-                    max = d_input[inputIndex];
+            if (input_row >= 0 && input_row < input_shape[1] && input_col >= 0 &&
+                input_col < input_shape[2]) {
+                int input_idx = c * input_shape[1] * input_shape[2] +
+                                 input_row * input_shape[2] + input_col;
+                if (d_input[input_idx] > max) {
+                    max = d_input[input_idx];
                 }
             }
         }
@@ -86,14 +86,14 @@ __global__ void Kernels::avg_pool(
 
     for (int k = 0; k < pool_shape[0]; k++) {
         for (int l = 0; l < pool_shape[1]; l++) {
-            int inputRow = i * stride_shape[0] + k - padding_shape[0];
-            int inputCol = j * stride_shape[1] + l - padding_shape[1];
+            int input_row = i * stride_shape[0] + k - padding_shape[0];
+            int input_col = j * stride_shape[1] + l - padding_shape[1];
 
-            if (inputRow >= 0 && inputRow < input_shape[1] && inputCol >= 0 &&
-                inputCol < input_shape[2]) {
-                int inputIndex = c * input_shape[1] * input_shape[2] +
-                                 inputRow * input_shape[2] + inputCol;
-                sum += d_input[inputIndex];
+            if (input_row >= 0 && input_row < input_shape[1] && input_col >= 0 &&
+                input_col < input_shape[2]) {
+                int input_idx = c * input_shape[1] * input_shape[2] +
+                                 input_row * input_shape[2] + input_col;
+                sum += d_input[input_idx];
             }
         }
     }
