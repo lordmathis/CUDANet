@@ -56,12 +56,12 @@ __global__ void Kernels::convolution(
                     f * input_shape[0] * kernel_shape[1] * kernel_shape[2] +
                     c * kernel_shape[1] * kernel_shape[2] +
                     k * kernel_shape[2] + l;
-                int inputIndex = c * input_shape[1] * input_shape[2] +
+                int input_idx = c * input_shape[1] * input_shape[2] +
                                  (i * stride_shape[0] + k - padding_shape[0]) *
                                      input_shape[2] +
                                  (j * stride_shape[1] + l - padding_shape[1]);
 
-                sum += d_kernel[kernel_idx] * d_input[inputIndex];
+                sum += d_kernel[kernel_idx] * d_input[input_idx];
             }
         }
     }
