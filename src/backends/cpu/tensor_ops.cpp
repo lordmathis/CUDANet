@@ -145,7 +145,7 @@ template void CPU::max_impl<float>(const CUDANet::Tensor &input, CUDANet::Tensor
 template <typename T>
 void CPU::max_impl(const CUDANet::Tensor &input, CUDANet::Tensor &max) {
     auto length = input.numel();
-    T result = std::numeric_limits<T>::min();
+    T result = std::numeric_limits<T>::lowest();
     T* input_ptr = static_cast<T*>(input.device_ptr());
 
     for (size_t i = 0; i < length; i++) {
