@@ -9,7 +9,7 @@ class AddLayerGenerator(BaseGenerator):
     def generate(self):
         os.makedirs(self.fixtures_path, exist_ok=True)
 
-        sizes = [10, 128, 129, 512]
+        sizes = [1, 10, 128, 129, 512]
         i = 0
         metadata = []
 

@@ -9,7 +9,7 @@ class ConcatLayerGenerator(BaseGenerator):
     def generate(self):
         os.makedirs(self.fixtures_path, exist_ok=True)
 
-        shapes = [(10, 10, 3, 5), (128, 128, 3, 64), (512, 256, 16, 32)]
+        shapes = [(1, 1, 1, 1), (10, 10, 3, 5), (128, 128, 3, 64), (512, 256, 16, 32)]
 
         i = 0
         metadata = []

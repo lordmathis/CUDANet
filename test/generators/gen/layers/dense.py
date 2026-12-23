@@ -12,7 +12,7 @@ class DenseLayerGenerator(BaseGenerator):
     def generate(self):
         os.makedirs(self.fixtures_path, exist_ok=True)
 
-        sizes = [(10, 5), (128, 32), (512, 512), (1024, 512), (512, 1024)]
+        sizes = [(1, 1), (10, 5), (128, 32), (512, 512), (1024, 512), (512, 1024)]
         i = 0
         metadata = []
 

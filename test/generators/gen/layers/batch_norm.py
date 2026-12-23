@@ -12,6 +12,7 @@ class BatchNormLayerGenerator(BaseGenerator):
 
         # c, h, w, epsilon
         configs = [
+            (1, 1, 1, 1e-5),
             (1, 5, 5, 1e-5),
             (3, 32, 32, 1e-5),
             (3, 28, 32, 1e-5),

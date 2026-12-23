@@ -15,6 +15,7 @@ class Conv2dLayerGenerator(BaseGenerator):
 
         # (in_channels, out_channels, (kernel_h, kernel_w), (stride_h, stride_w), (padding_h, padding_w), input_size)
         configs = [
+            (1, 1, (1, 1), (1, 1), (0, 0), 1),
             (1, 1, (3, 3), (1, 1), (0, 0), 5),
             (3, 8, (3, 3), (1, 1), (1, 1), 32),
             (1, 1, (5, 5), (2, 2), (2, 2), 28),

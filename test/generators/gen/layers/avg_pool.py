@@ -12,6 +12,7 @@ class AvgPoolLayerGenerator(BaseGenerator):
 
         # c, h, w, (pool_h, pool_w), (stride_h, stride_w), (padding_h, padding_w)
         configs = [
+            (1, 2, 2, (2, 2), (2, 2), (0, 0)),
             (1, 5, 5, (2, 2), (2, 2), (0, 0)),
             (3, 32, 32, (2, 2), (2, 2), (0, 0)),
             (3, 28, 32, (2, 2), (2, 2), (0, 0)),
