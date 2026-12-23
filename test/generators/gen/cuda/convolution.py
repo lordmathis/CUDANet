@@ -30,7 +30,6 @@ class ConvolutionGenerator(BaseGenerator):
             for dtype in self.dtypes:
                 # PyTorch uses (N, C, H, W)
                 # Our kernel uses (C, H, W) for input and (Filters, H, W) for output
-                # But the shapes passed to kernel are [H, W, C]
 
                 input_tensor = torch.randn(1, i_c, size, size)
                 kernel = torch.randn(o_c, i_c, k_h, k_w)
@@ -63,18 +62,19 @@ class ConvolutionGenerator(BaseGenerator):
                 metadata.append(
                     [
                         dtype,
+                        str(i_c),
                         str(size),
-                        str(size),
-                        str(i_c),  # input H, W, C
-                        str(p_h),
-                        str(p_w),  # padding H, W
+                        str(size),  # input C, H, W
+                        str(o_c),
                         str(k_h),
-                        str(k_w),  # kernel H, W
+                        str(k_w),  # kernel C (Filters), H, W
                         str(s_h),
                         str(s_w),  # stride H, W
+                        str(p_h),
+                        str(p_w),  # padding H, W
+                        str(o_c),
                         str(oH),
-                        str(oW),
-                        str(o_c),  # output H, W, C (Filters)
+                        str(oW),  # output C, H, W (Filters)
                         input_save_path,
                         kernel_save_path,
                         bias_save_path,

@@ -181,8 +181,8 @@ void run_conv2d_forward_test(const Conv2dParams params, const BackendParams bp) 
     auto input_data    = load_binary<T>(params.input_path);
     auto expected_data = load_binary<T>(params.expected_path);
 
-    auto input_shape = CUDANet::Shape{params.input_2, params.input_0, params.input_1};
-    auto kernel_shape = CUDANet::Shape{params.kernel_2, params.kernel_0, params.kernel_1};
+    auto input_shape = CUDANet::Shape{params.input_0, params.input_1, params.input_2};
+    auto kernel_shape = CUDANet::Shape{params.kernel_0, params.kernel_1, params.kernel_2};
     auto stride_shape = CUDANet::Shape{params.stride_0, params.stride_1};
     auto padding_shape = CUDANet::Shape{params.padding_0, params.padding_1};
 

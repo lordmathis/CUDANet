@@ -60,9 +60,9 @@ class BatchNormLayerGenerator(BaseGenerator):
 
                 metadata.append([
                     dtype,
+                    str(c),
                     str(h),
                     str(w),
-                    str(c),
                     str(epsilon),
                     weights_save_path,
                     biases_save_path,

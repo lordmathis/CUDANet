@@ -56,10 +56,10 @@ INSTANTIATE_TEST_SUITE_P(
 
 struct ConcatParams {
     CUDANet::DType dtype;
-    size_t         height;
-    size_t         width;
     size_t         channels_a;
     size_t         channels_b;
+    size_t         height;
+    size_t         width;
     std::string    input_a_path;
     std::string    input_b_path;
     std::string    expected_path;

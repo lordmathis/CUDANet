@@ -56,9 +56,9 @@ class PoolGenerator(BaseGenerator):
                 metadata.append(
                     [
                         dtype,
+                        str(C),
                         str(H),
                         str(W),
-                        str(C),
                         str(outH),
                         str(outW),
                         str(kH),

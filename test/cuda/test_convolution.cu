@@ -14,11 +14,11 @@ void run_convolution_test(const ConvolutionParams params) {
 
     auto backend = create_backend();
 
-    auto input_shape = CUDANet::Shape{params.inH, params.inW, params.inC};
-    auto kernel_shape = CUDANet::Shape{params.kH, params.kW};
+    auto input_shape = CUDANet::Shape{params.inC, params.inH, params.inW};
+    auto kernel_shape = CUDANet::Shape{params.kC, params.kH, params.kW};
     auto padding_shape = CUDANet::Shape{params.pH, params.pW};
     auto stride_shape = CUDANet::Shape{params.sH, params.sW};
-    auto output_shape = CUDANet::Shape{params.outH, params.outW, params.outC};
+    auto output_shape = CUDANet::Shape{params.outC, params.outH, params.outW};
 
     auto input = create_tensor<T>(
         input_shape, params.dtype, backend.get(), input_data

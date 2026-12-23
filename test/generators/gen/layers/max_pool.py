@@ -47,13 +47,13 @@ class MaxPoolLayerGenerator(BaseGenerator):
                 metadata.append(
                     [
                         dtype,
+                        str(c),
                         str(h),
                         str(w),
-                        str(c),
                         str(pool_h),
                         str(pool_w),
                         str(stride_h),
-                        str(stride_w),  
+                        str(stride_w),
                         str(padding_h),
                         str(padding_w),
                         input_save_path,

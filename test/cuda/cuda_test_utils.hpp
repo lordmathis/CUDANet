@@ -108,7 +108,7 @@ inline std::vector<VecScaleParams> initialize_vec_scale_params(
 
 struct PoolParams {
     CUDANet::DType dtype;
-    size_t         inH, inW, inC;
+    size_t         inC, inH, inW;
     size_t         outH, outW;
     size_t         kH, kW;
     size_t         sH, sW;
@@ -137,11 +137,11 @@ inline std::vector<PoolParams> initialize_pool_params(
 
 struct ConvolutionParams {
     CUDANet::DType dtype;
-    size_t         inH, inW, inC;
-    size_t         pH, pW;
-    size_t         kH, kW;
+    size_t         inC, inH, inW;
+    size_t         kC, kH, kW;
     size_t         sH, sW;
-    size_t         outH, outW, outC;
+    size_t         pH, pW;
+    size_t         outC, outH, outW;
     std::string    input_path;
     std::string    kernel_path;
     std::string    bias_path;
@@ -160,7 +160,8 @@ inline std::vector<ConvolutionParams> initialize_convolution_params(
              std::stoul(row[3]), std::stoul(row[4]), std::stoul(row[5]),
              std::stoul(row[6]), std::stoul(row[7]), std::stoul(row[8]),
              std::stoul(row[9]), std::stoul(row[10]), std::stoul(row[11]),
-             std::stoul(row[12]), row[13], row[14], row[15], row[16]}
+             std::stoul(row[12]), std::stoul(row[13]), row[14], row[15],
+             row[16], row[17]}
         );
     }
     return params;

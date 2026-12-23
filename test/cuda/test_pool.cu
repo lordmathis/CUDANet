@@ -12,8 +12,8 @@ void run_max_pool_test(const PoolParams params) {
     auto expected_data = load_binary<T>(params.expected_path);
 
     auto backend = create_backend();
-    auto in_shape   = CUDANet::Shape{params.inH, params.inW, params.inC};
-    auto out_shape  = CUDANet::Shape{params.outH, params.outW, params.inC};
+    auto in_shape   = CUDANet::Shape{params.inC, params.inH, params.inW};
+    auto out_shape  = CUDANet::Shape{params.inC, params.outH, params.outW};
     auto pool_shape = CUDANet::Shape{params.kH, params.kW};
     auto stride_shape = CUDANet::Shape{params.sH, params.sW};
     auto padding_shape = CUDANet::Shape{params.pH, params.pW};
@@ -63,8 +63,8 @@ void run_avg_pool_test(const PoolParams params) {
     auto expected_data = load_binary<T>(params.expected_path);
 
     auto backend = create_backend();
-    auto in_shape   = CUDANet::Shape{params.inH, params.inW, params.inC};
-    auto out_shape  = CUDANet::Shape{params.outH, params.outW, params.inC};
+    auto in_shape   = CUDANet::Shape{params.inC, params.inH, params.inW};
+    auto out_shape  = CUDANet::Shape{params.inC, params.outH, params.outW};
     auto pool_shape = CUDANet::Shape{params.kH, params.kW};
     auto stride_shape = CUDANet::Shape{params.sH, params.sW};
     auto padding_shape = CUDANet::Shape{params.pH, params.pW};

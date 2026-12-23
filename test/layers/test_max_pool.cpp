@@ -161,7 +161,7 @@ void run_max_pool_forward_test(const MaxPool2dParams params, const BackendParams
     auto input_data = load_binary<T>(params.input_path);
     auto expected_data = load_binary<T>(params.expected_path);
 
-    auto input_shape = CUDANet::Shape{params.input_2, params.input_0, params.input_1};
+    auto input_shape = CUDANet::Shape{params.input_0, params.input_1, params.input_2};
     auto pool_shape = CUDANet::Shape{params.pool_0, params.pool_1};
     auto stride_shape = CUDANet::Shape{params.stride_0, params.stride_1};
     auto padding_shape = CUDANet::Shape{params.padding_0, params.padding_1};

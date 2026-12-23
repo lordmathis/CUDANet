@@ -121,7 +121,7 @@ void run_batch_norm_forward_test(const BatchNorm2dParams params, const BackendPa
     auto input_data    = load_binary<T>(params.input_path);
     auto expected_data = load_binary<T>(params.expected_path);
 
-    auto input_shape = CUDANet::Shape{params.input_2, params.input_0, params.input_1};
+    auto input_shape = CUDANet::Shape{params.input_0, params.input_1, params.input_2};
 
     auto batch_norm = CUDANet::Layers::BatchNorm2d{
         input_shape, params.epsilon, backend.get()

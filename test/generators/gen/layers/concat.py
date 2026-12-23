@@ -34,10 +34,10 @@ class ConcatLayerGenerator(BaseGenerator):
 
                 metadata.append([
                     dtype,
-                    h,
-                    w,
                     c_a,
                     c_b,
+                    h,
+                    w,
                     input_a_save_path,
                     input_b_save_path,
                     expected_save_path

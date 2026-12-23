@@ -57,12 +57,12 @@ class Conv2dLayerGenerator(BaseGenerator):
                 metadata.append(
                     [
                         dtype,
+                        str(i_c),
                         str(size),
-                        str(size),
-                        str(i_c),  # input H, W, C
+                        str(size),  # input C, H, W
+                        str(o_c),
                         str(k_h),
-                        str(k_w),
-                        str(o_c),  # kernel H, W, filters
+                        str(k_w),  # kernel C (Filters), H, W
                         str(s_h),
                         str(s_w),  # stride H, W
                         str(p_h),
