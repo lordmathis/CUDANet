@@ -82,16 +82,16 @@ class CPU : public Backend {
         CUDANet::Shape         output_shape
     ) override;
 
-    // CUDANet::Tensor& batch_norm(
-    //     const CUDANet::Tensor& input,
-    //     CUDANet::Tensor&       output,
-    //     CUDANet::Shape         input_shape,
-    //     CUDANet::Tensor&       weights,
-    //     CUDANet::Tensor&       biases,
-    //     CUDANet::Tensor&       running_mean,
-    //     CUDANet::Tensor&       running_var,
-    //     CUDANet::Tensor&       epsilon
-    // ) override;
+    CUDANet::Tensor& batch_norm(
+        const CUDANet::Tensor& input,
+        CUDANet::Tensor&       output,
+        CUDANet::Shape         input_shape,
+        CUDANet::Tensor&       weights,
+        CUDANet::Tensor&       biases,
+        CUDANet::Tensor&       running_mean,
+        CUDANet::Tensor&       running_var,
+        CUDANet::Tensor&       epsilon
+    ) override;
 
     CUDANet::Tensor& concat(
         CUDANet::Tensor& input_a,
@@ -187,17 +187,17 @@ class CPU : public Backend {
         CUDANet::Shape         output_shape
     );
 
-    // template <typename T>
-    // CUDANet::Tensor& batch_norm_impl(
-    //     const CUDANet::Tensor& input,
-    //     CUDANet::Tensor&       output,
-    //     CUDANet::Shape         input_shape,
-    //     CUDANet::Tensor&       weights,
-    //     CUDANet::Tensor&       biases,
-    //     CUDANet::Tensor&       running_mean,
-    //     CUDANet::Tensor&       running_var,
-    //     CUDANet::Tensor&       epsilon
-    // );
+    template <typename T>
+    CUDANet::Tensor& batch_norm_impl(
+        const CUDANet::Tensor& input,
+        CUDANet::Tensor&       output,
+        CUDANet::Shape         input_shape,
+        CUDANet::Tensor&       weights,
+        CUDANet::Tensor&       biases,
+        CUDANet::Tensor&       running_mean,
+        CUDANet::Tensor&       running_var,
+        CUDANet::Tensor&       epsilon
+    );
 
     template <typename T>
     CUDANet::Tensor& concat_impl(
