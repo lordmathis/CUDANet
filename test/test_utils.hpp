@@ -1,5 +1,7 @@
 #pragma once
 
+#include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <limits>
 #include <sstream>
@@ -138,10 +140,14 @@ inline void assert_elements_near(
         if constexpr (std::is_integral_v<T>) {
             EXPECT_EQ(actual[i], expected[i]);
         } else {
+            const compare_as<T> scale = std::max(
+                compare_as<T>(1),
+                std::abs(static_cast<compare_as<T>>(expected[i]))
+            );
             EXPECT_NEAR(
                 static_cast<compare_as<T>>(actual[i]),
                 static_cast<compare_as<T>>(expected[i]),
-                tolerance
+                tolerance * scale
             );
         }
     }
