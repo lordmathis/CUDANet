@@ -1,7 +1,7 @@
 #pragma once
 
 // ============================================================================
-// Core Data Structures & Abstractions (BACKEND-INDEPENDENT)
+// Core Data Structures & Abstractions
 // ============================================================================
 
 #include "shape.hpp"
@@ -15,6 +15,7 @@
 
 #include "module.hpp"
 #include "model.hpp"
+#include "safetensors.hpp"
 
 // ============================================================================
 // Layer Implementations

@@ -19,6 +19,7 @@ add_executable(test_main
     ${CUDA_SOURCES}
     ${TENSOR_SOURCES}
     ${LAYER_SOURCES}
+    test_safetensors.cpp
     test_main.cpp
 )
 

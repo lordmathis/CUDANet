@@ -43,7 +43,6 @@
 
 #include <algorithm>
 #include <array>
-#include <climits>
 #include <cstring>
 #include <fstream>
 #include <string>
@@ -284,6 +283,12 @@ load_safetensors(const std::string& filename, CUDANet::Backend &backend) {
         for (const auto& [name, info] : tensor_infos) {
             validate_string_length(name, "Tensor name");
 
+            if (info.data_offsets[0] > info.data_offsets[1]) {
+                throw SafetensorsException(
+                    "Invalid tensor data offsets"
+                );
+            }
+
             if (info.shape.size() > SAFETENSORS_MAX_DIM) {
                 throw SafetensorsException(
                     "Tensor dimension exceeds maximum allowed"
@@ -307,6 +312,10 @@ load_safetensors(const std::string& filename, CUDANet::Backend &backend) {
             CUDANet::Tensor tensor = CUDANet::Tensor{
                 tensor_shape, dtype, &backend
             };
+
+            if (data_start + info.data_offsets[1] > (char *) mapped_file + file_size) {
+                throw SafetensorsException("Tensor data exceeds file lenght");
+            }
 
             backend.copy_to_device(tensor, data_start + info.data_offsets[0], tensor.numel() * dtype_size(tensor.get_dtype()));
 

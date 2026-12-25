@@ -8,5 +8,6 @@ dependencies = [
     "isort>=8.0.1",
     "numpy>=2.4.2",
     "ruff>=0.15.5",
+    "safetensors>=0.8.0",
     "torch>=2.10.0",
 ]
