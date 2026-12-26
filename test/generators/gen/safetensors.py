@@ -24,6 +24,8 @@ class SafetensorsGenerator(BaseGenerator):
         self.generate_truncated(errors_save_path)
         self.save_metadata(self.errors_metadata, errors_save_path / "metadata.csv")
 
+        self.generate_healthy(self.fixtures_path)
+
     def generate_truncated(self, save_path):
 
         name = "TRUNC"
@@ -68,3 +70,25 @@ class SafetensorsGenerator(BaseGenerator):
                 ]
             )
             i += 1
+
+    def generate_healthy(self, save_path):
+        model = nn.Sequential(
+            nn.Conv2d(3, 8, (3, 3), (2, 2)),
+            nn.ReLU(),
+            nn.Conv2d(8, 16, (3, 3), (2, 2)),
+            nn.ReLU(),
+            nn.Flatten(),
+            nn.Linear(16 * 7 * 7, 128),
+            nn.ReLU(),
+            nn.Linear(128, 10),
+        ).eval()
+
+        state_dict = model.state_dict()
+
+        weights_path = save_path / "healthy.safetensors"
+        save_file(state_dict, weights_path)
+
+        metadata = [
+            [weights_path, ";".join(state_dict.keys())]
+        ]
+        self.save_metadata(metadata, save_path / "metadata.csv")

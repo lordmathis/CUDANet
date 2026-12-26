@@ -34,6 +34,8 @@ class Tensor {
 
     DType get_dtype() const;
 
+    Shape get_shape() const;
+
     size_t size() const;
     size_t numel() const;
 

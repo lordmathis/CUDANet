@@ -96,6 +96,10 @@ DType Tensor::get_dtype() const {
     return dtype;
 }
 
+Shape Tensor::get_shape() const {
+    return shape;
+}
+
 size_t Tensor::numel() const {
     return total_elms;
 }
