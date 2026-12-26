@@ -74,14 +74,18 @@ size_t Activation::output_size() {
     return shape[0] * dtype_size(dtype);
 }
 
-void Activation::set_weights(void* input) {}
+void Activation::set_weights(const void* input) {}
 
 size_t Activation::get_weights_size() {
     return 0;
 }
 
-void Activation::set_biases(void* input) {}
+void Activation::set_biases(const void* input) {}
 
 size_t Activation::get_biases_size() {
     return 0;
+}
+
+CUDANet::DType Activation::get_dtype() {
+    return dtype;
 }

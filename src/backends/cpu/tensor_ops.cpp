@@ -59,7 +59,7 @@ void CPU::fill_impl(CUDANet::Tensor &input, int value) {
     }
 }
 
-void CPU::copy_to_device(CUDANet::Tensor &tensor, void *data, size_t size) {
+void CPU::copy_to_device(CUDANet::Tensor &tensor, const void *data, size_t size) {
     switch (tensor.get_dtype()) {
     case DType::FLOAT32:
         copy_to_device_impl<float>(tensor, data, size);
@@ -71,10 +71,10 @@ void CPU::copy_to_device(CUDANet::Tensor &tensor, void *data, size_t size) {
     }
 }
 
-template void CPU::copy_to_device_impl<float>(CUDANet::Tensor &tensor, void *data, size_t size);
+template void CPU::copy_to_device_impl<float>(CUDANet::Tensor &tensor, const void *data, size_t size);
 
 template <typename T>
-void CPU::copy_to_device_impl(CUDANet::Tensor &tensor, void *data, size_t size) {
+void CPU::copy_to_device_impl(CUDANet::Tensor &tensor, const void *data, size_t size) {
     if (size > tensor.size()) {
         throw std::runtime_error("Size of data exceeds tensor size");
     }

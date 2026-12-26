@@ -44,7 +44,7 @@ class Backend {
     virtual void fill(CUDANet::Tensor& input, int data) = 0;
 
     virtual void
-    copy_to_device(CUDANet::Tensor& tensor, void* data, size_t size) = 0;
+    copy_to_device(CUDANet::Tensor& tensor, const void* data, size_t size) = 0;
     virtual void
     copy_to_host(CUDANet::Tensor& tensor, void* output) = 0;
 

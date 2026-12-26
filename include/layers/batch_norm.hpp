@@ -21,19 +21,21 @@ class BatchNorm2d : public CUDANet::Layer {
 
     size_t output_size() override;
 
-    void set_weights(void* input) override;
+    void set_weights(const void* input) override;
 
     size_t get_weights_size() override;
 
-    void set_biases(void* input) override;
+    void set_biases(const void* input) override;
 
     size_t get_biases_size() override;
 
-    void set_running_mean(void* input);
+    CUDANet::DType get_dtype() override;
+
+    void set_running_mean(const void* input);
 
     size_t get_running_mean_size();
 
-    void set_running_var(void* input);
+    void set_running_var(const void* input);
 
     size_t get_running_var_size();
 

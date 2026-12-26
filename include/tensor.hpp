@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstddef>
-#include <vector>
 
 #include "backend.hpp"
 #include "shape.hpp"
@@ -12,6 +11,15 @@ enum class DType {
     FLOAT32,
     // FLOAT16,  // Not implemented yet
     // INT32,  // Not implemented yet
+};
+
+inline const char* to_string(DType dtype) {
+    switch (dtype) {
+        case DType::FLOAT32:
+            return "float32";
+        default:
+            throw std::runtime_error("Unknown dtype");
+    };
 };
 
 size_t dtype_size(DType dtype);
@@ -46,7 +54,7 @@ class Tensor {
 
     void fill(int value);
 
-    void set_data(void* data);
+    void set_data(const void* data);
 
     template <typename T>
     std::vector<T> to_host() {

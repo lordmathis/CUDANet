@@ -103,7 +103,7 @@ size_t Conv2d::output_size() {
     return dtype_size(dtype) * out_shape[0] * out_shape[1] * out_shape[2];
 }
 
-void Conv2d::set_weights(void* input) {
+void Conv2d::set_weights(const void* input) {
     weights.set_data(input);
 }
 
@@ -111,12 +111,16 @@ size_t Conv2d::get_weights_size() {
     return weights.size();
 }
 
-void Conv2d::set_biases(void* input) {
+void Conv2d::set_biases(const void* input) {
     biases.set_data(input);
 }
 
 size_t Conv2d::get_biases_size() {
     return biases.size();
+}
+
+CUDANet::DType Conv2d::get_dtype() {
+    return dtype;
 }
 
 CUDANet::Shape Conv2d::get_padding_shape() {

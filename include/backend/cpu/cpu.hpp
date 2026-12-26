@@ -25,7 +25,7 @@ class CPU : public Backend {
     void fill(CUDANet::Tensor& input, int value) override;
 
     void
-    copy_to_device(CUDANet::Tensor& tensor, void* data, size_t size) override;
+    copy_to_device(CUDANet::Tensor& tensor, const void* data, size_t size) override;
 
     void copy_to_host(CUDANet::Tensor& tensor, void* output) override;
 
@@ -116,7 +116,7 @@ class CPU : public Backend {
     void fill_impl(CUDANet::Tensor& input, int value);
 
     template <typename T>
-    void copy_to_device_impl(CUDANet::Tensor& tensor, void* data, size_t size);
+    void copy_to_device_impl(CUDANet::Tensor& tensor, const void* data, size_t size);
 
     template <typename T>
     void copy_to_host_impl(CUDANet::Tensor& tensor, void* data);

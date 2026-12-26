@@ -71,13 +71,15 @@ class Activation : public CUDANet::Layer {
 
     size_t output_size() override;
 
-    void set_weights(void *input) override;
+    void set_weights(const void *input) override;
 
     size_t get_weights_size() override;
 
-    void set_biases(void *input) override;
+    void set_biases(const void *input) override;
 
     size_t get_biases_size() override;
+
+    CUDANet::DType get_dtype() override;
 
 
   private:

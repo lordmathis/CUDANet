@@ -91,16 +91,20 @@ size_t AvgPool2d::output_size() {
     return dtype_size(dtype) * out_shape[0] * out_shape[1] * out_shape[2];
 }
 
-void AvgPool2d::set_weights(void* input) {}
+void AvgPool2d::set_weights(const void* input) {}
 
 size_t AvgPool2d::get_weights_size() {
     return 0;
 }
 
-void AvgPool2d::set_biases(void* input) {}
+void AvgPool2d::set_biases(const void* input) {}
 
 size_t AvgPool2d::get_biases_size() {
     return 0;
+}
+
+CUDANet::DType AvgPool2d::get_dtype() {
+    return dtype;
 }
 
 CUDANet::Shape AvgPool2d::get_pool_shape() {

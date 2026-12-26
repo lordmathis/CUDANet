@@ -85,14 +85,18 @@ size_t MaxPool2d::output_size() {
     return dtype_size(dtype) * out_shape[0] * out_shape[1] * out_shape[2];
 }
 
-void MaxPool2d::set_weights(void* input) {}
+void MaxPool2d::set_weights(const void* input) {}
 
 size_t MaxPool2d::get_weights_size() {
     return 0;
 }
 
-void MaxPool2d::set_biases(void* input) {}
+void MaxPool2d::set_biases(const void* input) {}
 
 size_t MaxPool2d::get_biases_size() {
     return 0;
+}
+
+CUDANet::DType MaxPool2d::get_dtype() {
+    return dtype;
 }

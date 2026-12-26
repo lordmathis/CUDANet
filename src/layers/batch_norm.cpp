@@ -78,7 +78,7 @@ size_t BatchNorm2d::output_size() {
     return dtype_size(dtype) * in_shape[0] * in_shape[1] * in_shape[2];
 }
 
-void BatchNorm2d::set_weights(void* input) {
+void BatchNorm2d::set_weights(const void* input) {
     weights.set_data(input);
 }
 
@@ -86,7 +86,7 @@ size_t BatchNorm2d::get_weights_size() {
     return weights.size();
 }
 
-void BatchNorm2d::set_biases(void* input) {
+void BatchNorm2d::set_biases(const void* input) {
     biases.set_data(input);
 }
 
@@ -94,7 +94,11 @@ size_t BatchNorm2d::get_biases_size() {
     return biases.size();
 }
 
-void BatchNorm2d::set_running_mean(void* input) {
+CUDANet::DType BatchNorm2d::get_dtype() {
+    return dtype;
+}
+
+void BatchNorm2d::set_running_mean(const void* input) {
     running_mean.set_data(input);
 }
 
@@ -102,7 +106,7 @@ size_t BatchNorm2d::get_running_mean_size() {
     return running_mean.size();
 }
 
-void BatchNorm2d::set_running_var(void* input) {
+void BatchNorm2d::set_running_var(const void* input) {
     running_var.set_data(input);
 }
 

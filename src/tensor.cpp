@@ -124,7 +124,7 @@ void Tensor::fill(int value) {
     backend->fill(*this, value);
 }
 
-void Tensor::set_data(void* data) {
+void Tensor::set_data(const void* data) {
     backend->copy_to_device(*this, data, total_size);
 }
 

@@ -7,6 +7,7 @@
 
 #include "layer.hpp"
 #include "layers/batch_norm.hpp"
+#include "safetensors.hpp"
 
 #include "model.hpp"
 
@@ -50,134 +51,97 @@ Layer* Model::get_layer(const std::string& name) {
 }
 
 void Model::load_weights(const std::string& path) {
-    std::ifstream file(path, std::ios::binary);
 
-    if (!file.is_open()) {
-        std::cerr << "Failed to open file: " << path << std::endl;
-        return;
-    }
-
-    u_short version;
-    file.read(reinterpret_cast<char*>(&version), sizeof(version));
-
-    if (version != 1) {
-        std::cerr << "Unsupported model version: " << version << std::endl;
-        return;
-    }
+    std::unordered_map<std::string, safetensors::TensorData> tensor_map = safetensors::load_safetensors(path);
 
     auto get_tensor_type = [](const std::string& type_str) {
         if (type_str == "weight") return TensorType::WEIGHT;
         if (type_str == "bias") return TensorType::BIAS;
         if (type_str == "running_mean") return TensorType::RUNNING_MEAN;
         if (type_str == "running_var") return TensorType::RUNNING_VAR;
-        throw std::runtime_error("Unknown tensor type: " + type_str);
+        return TensorType::UNKNOWN;
     };
 
-    u_int64_t header_size;
-    file.read(reinterpret_cast<char*>(&header_size), sizeof(header_size));
+    for (const auto& [t_name, t_data] : tensor_map) {
+        size_t dot = t_name.rfind('.');
+        if (dot == std::string::npos) { continue; }
 
-    std::string header(header_size, '\0');
-    file.read(&header[0], header_size);
+        std::string layer_name = t_name.substr(0, dot);
+        std::string type       = t_name.substr(dot + 1);
+        auto t_type = get_tensor_type(type);
 
-    std::vector<TensorInfo> tensor_infos;
-    size_t                  pos = 0;
+        if (t_type == TensorType::UNKNOWN) {
+            std::cerr << "Unknown tensor type " << type << ", skipping" << std::endl;
+        }
 
-    while (pos < header.size()) {
-        size_t next_pos = header.find('\n', pos);
-        if (next_pos == std::string::npos) break;
+        if (!layer_map.contains(layer_name)) {
+            std::cerr << "Layer: " << t_name
+                      << " does not exist, skipping" << std::endl;
 
-        std::string line = header.substr(pos, next_pos - pos);
-        pos              = next_pos + 1;
+            continue;
+        }
 
-        size_t comma_pos = line.find(',');
-        if (comma_pos == std::string::npos) continue;
+        Layer* layer = layer_map[layer_name];
 
-        // Parse tensor name into name and type
-        std::string name_str = line.substr(0, comma_pos);
-        size_t      dot_pos  = name_str.find_last_of('.');
-        if (dot_pos == std::string::npos) continue;
-        std::string name = name_str.substr(0, dot_pos);
+        if (layer->get_dtype() != t_data.dtype) {
+            std::cerr << "Layer: " << t_name
+                      << " dtype (" << to_string(layer->get_dtype())
+                      << ") does not match tensor dtype (" << to_string(t_data.dtype)
+                      << "), skipping" << std::endl;
 
-        TensorType  type = get_tensor_type(name_str.substr(dot_pos + 1));
+            continue;
+        }
 
-        line = line.substr(comma_pos + 1);
+        const auto& values = t_data.data;
 
-        comma_pos = line.find(',');
-        if (comma_pos == std::string::npos) continue;
-
-        int size   = std::stoi(line.substr(0, comma_pos));
-        int offset = std::stoi(line.substr(comma_pos + 1));
-
-        tensor_infos.push_back({name, type, size, offset});
-    }
-
-    for (const auto& tensor_info : tensor_infos) {
-        std::vector<float> values(tensor_info.size);
-
-        file.seekg(
-            sizeof(version) + sizeof(header_size) + header.size() +
-            tensor_info.offset
-        );
-        file.read(
-            reinterpret_cast<char*>(values.data()),
-            tensor_info.size * sizeof(float)
-        );
-
-        if (layer_map.find(tensor_info.name) != layer_map.end()) {
-
-            Layer* layer = layer_map[tensor_info.name];
-
-            if (tensor_info.type == TensorType::WEIGHT) {
-                if (layer->get_weights_size() != values.size()) {
-                    std::cerr << "Layer: " << tensor_info.name
-                              << " has incorrect number of weights, expected "
-                              << layer->get_weights_size() << " but got "
-                              << values.size() << ", skipping" << std::endl;
-                    continue;
-                }
-
-                layer->set_weights(values.data());
-            } else if (tensor_info.type == TensorType::BIAS) {
-                if (layer->get_biases_size() != values.size()) {
-                    std::cerr << "Layer: " << tensor_info.name
-                              << " has incorrect number of biases, expected "
-                              << layer->get_biases_size() << " but got "
-                              << values.size() << ", skipping" << std::endl;
-                    continue;
-                }
-
-                layer->set_biases(values.data());
-            }
-
-            Layers::BatchNorm2d* bn_layer = dynamic_cast<Layers::BatchNorm2d*>(layer);
-            if (bn_layer == nullptr) {
+        if (t_type == TensorType::WEIGHT) {
+            if (layer->get_weights_size() != values.size()) {
+                std::cerr << "Layer: " << layer_name
+                            << " has incorrect number of weights, expected "
+                            << layer->get_weights_size() << " but got "
+                            << values.size() << ", skipping" << std::endl;
                 continue;
             }
 
-            if (tensor_info.type == TensorType::RUNNING_MEAN) {
-                if (bn_layer->get_running_mean_size() != values.size()) {
-                    std::cerr << "Layer: " << tensor_info.name << " has incorrect number of running mean values, expected "
-                                << bn_layer->get_running_mean_size() << " but got " << values.size() << ", skipping" << std::endl;
-                    continue;
-                }
-                bn_layer->set_running_mean(values.data());
-            } else if (tensor_info.type == TensorType::RUNNING_VAR) {
-                if (bn_layer->get_running_var_size() != values.size()) {
-                    std::cerr << "Layer: " << tensor_info.name << " has incorrect number of running var values, expected "
-                                << bn_layer->get_running_var_size() << " but got " << values.size() << ", skipping" << std::endl;
-                    continue;
-                }
-                bn_layer->set_running_var(values.data());
+            layer->set_weights(values.data());
+            continue;
+        } else if (t_type == TensorType::BIAS) {
+            if (layer->get_biases_size() != values.size()) {
+                std::cerr << "Layer: " << layer_name
+                            << " has incorrect number of biases, expected "
+                            << layer->get_biases_size() << " but got "
+                            << values.size() << ", skipping" << std::endl;
+                continue;
             }
 
-
-        } else {
-            std::cerr << "Layer: " << tensor_info.name
-                      << " does not exist, skipping" << std::endl;
+            layer->set_biases(values.data());
+            continue;
         }
-    }
 
-    file.close();
+        Layers::BatchNorm2d* bn_layer = dynamic_cast<Layers::BatchNorm2d*>(layer);
+        if (bn_layer == nullptr) {
+            continue;
+        }
+
+        if (t_type == TensorType::RUNNING_MEAN) {
+            if (bn_layer->get_running_mean_size() != values.size()) {
+                std::cerr << "Layer: " << layer_name << " has incorrect number of running mean values, expected "
+                            << bn_layer->get_running_mean_size() << " but got " << values.size() << ", skipping" << std::endl;
+                continue;
+            }
+            bn_layer->set_running_mean(values.data());
+            continue;
+        } else if (t_type == TensorType::RUNNING_VAR) {
+            if (bn_layer->get_running_var_size() != values.size()) {
+                std::cerr << "Layer: " << layer_name << " has incorrect number of running var values, expected "
+                            << bn_layer->get_running_var_size() << " but got " << values.size() << ", skipping" << std::endl;
+                continue;
+            }
+            bn_layer->set_running_var(values.data());
+            continue;
+        }
+
+    }
 }
 
 bool Model::validate() {

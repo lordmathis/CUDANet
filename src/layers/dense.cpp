@@ -57,7 +57,7 @@ size_t Dense::output_size() {
 };
 
 // TODO: Use dtype
-void Dense::set_weights(void* input) {
+void Dense::set_weights(const void* input) {
     weights.set_data(input);
 }
 
@@ -65,10 +65,14 @@ size_t Dense::get_weights_size() {
     return weights.size();
 }
 
-void Dense::set_biases(void* input) {
+void Dense::set_biases(const void* input) {
     biases.set_data(input);
 }
 
 size_t Dense::get_biases_size() {
     return biases.size();
+}
+
+CUDANet::DType Dense::get_dtype() {
+    return dtype;
 }

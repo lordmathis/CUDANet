@@ -13,7 +13,8 @@ enum TensorType {
     WEIGHT,
     BIAS,
     RUNNING_MEAN,
-    RUNNING_VAR
+    RUNNING_VAR,
+    UNKNOWN
 };
 
 struct TensorInfo {

@@ -32,13 +32,15 @@ class Layer {
 
     virtual size_t output_size() = 0;
 
-    virtual void set_weights(void *input) = 0;
+    virtual void set_weights(const void *input) = 0;
 
     virtual size_t get_weights_size() = 0;
 
-    virtual void set_biases(void *input) = 0;
+    virtual void set_biases(const void *input) = 0;
 
     virtual size_t get_biases_size() = 0;
+
+    virtual CUDANet::DType get_dtype() = 0;
 };
 
 }  // namespace CUDANet
