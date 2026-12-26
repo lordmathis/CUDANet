@@ -40,7 +40,6 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
-
 #include <algorithm>
 #include <array>
 #include <cstring>
@@ -65,6 +64,12 @@ struct TensorInfo {
     std::string           dtype;
     std::vector<int64_t>  shape;
     std::array<size_t, 2> data_offsets;
+};
+
+struct TensorData {
+    CUDANet::Shape shape;
+    CUDANet::DType dtype;
+    std::vector<char> data;
 };
 
 // Function declarations
@@ -235,8 +240,8 @@ validate_string_length(const std::string& str, const std::string& context) {
     }
 }
 
-inline std::unordered_map<std::string, CUDANet::Tensor>
-load_safetensors(const std::string& filename, CUDANet::Backend &backend) {
+inline std::unordered_map<std::string, TensorData>
+load_safetensors(const std::string& filename) {
     int fd = open(filename.c_str(), O_RDONLY);
     if (fd == -1) {
         throw SafetensorsException("Failed to open file: " + filename);
@@ -277,7 +282,7 @@ load_safetensors(const std::string& filename, CUDANet::Backend &backend) {
             );
         }
 
-        std::unordered_map<std::string, CUDANet::Tensor> tensors;
+        std::unordered_map<std::string, TensorData> tensors;
         char* data_start = static_cast<char*>(mapped_file) + 8 + header_size;
 
         for (const auto& [name, info] : tensor_infos) {
@@ -309,17 +314,18 @@ load_safetensors(const std::string& filename, CUDANet::Backend &backend) {
 
             CUDANet::DType dtype = get_cudanet_dtype(info.dtype);
             CUDANet::Shape tensor_shape = CUDANet::Shape{shape_vec};
-            CUDANet::Tensor tensor = CUDANet::Tensor{
-                tensor_shape, dtype, &backend
-            };
 
             if (data_start + info.data_offsets[1] > (char *) mapped_file + file_size) {
                 throw SafetensorsException("Tensor data exceeds file lenght");
             }
 
-            backend.copy_to_device(tensor, data_start + info.data_offsets[0], tensor.numel() * dtype_size(tensor.get_dtype()));
+            auto tensor_data = TensorData{
+                tensor_shape,
+                dtype,
+                std::vector<char>(data_start + info.data_offsets[0], data_start + info.data_offsets[1])
+            };
 
-            tensors.emplace(name, std::move(tensor));
+            tensors[name] = tensor_data;
         }
 
         munmap(mapped_file, file_size);
