@@ -72,6 +72,7 @@ void Model::load_weights(const std::string& path) {
 
         if (t_type == TensorType::UNKNOWN) {
             std::cerr << "Unknown tensor type " << type << ", skipping" << std::endl;
+            continue;
         }
 
         if (!layer_map.contains(layer_name)) {

@@ -20,6 +20,7 @@ add_executable(test_main
     ${TENSOR_SOURCES}
     ${LAYER_SOURCES}
     test_safetensors.cpp
+    test_model.cpp
     test_main.cpp
 )
 

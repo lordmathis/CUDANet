@@ -87,8 +87,3 @@ class SafetensorsGenerator(BaseGenerator):
 
         weights_path = save_path / "healthy.safetensors"
         save_file(state_dict, weights_path)
-
-        metadata = [
-            [weights_path, ";".join(state_dict.keys())]
-        ]
-        self.save_metadata(metadata, save_path / "metadata.csv")

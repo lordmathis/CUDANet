@@ -9,6 +9,7 @@ namespace CUDANet {
 
 enum class DType {
     FLOAT32,
+    INT64,
     // FLOAT16,  // Not implemented yet
     // INT32,  // Not implemented yet
 };
@@ -17,6 +18,8 @@ inline const char* to_string(DType dtype) {
     switch (dtype) {
         case DType::FLOAT32:
             return "float32";
+        case DType::INT64:
+            return "int64";
         default:
             throw std::runtime_error("Unknown dtype");
     };

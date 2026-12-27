@@ -21,6 +21,7 @@ from gen.layers.max_pool import MaxPoolLayerGenerator
 from gen.layers.avg_pool import AvgPoolLayerGenerator
 from gen.layers.batch_norm import BatchNormLayerGenerator
 
+from gen.model import ModelGenerator
 from gen.safetensors import SafetensorsGenerator
 
 
@@ -87,7 +88,8 @@ def main() -> None:
                                 "batch_norm",
                                 dtypes=dtypes),
         SafetensorsGenerator(fixtures_path=fixtures_path / "safetensors",
-                             dtypes=dtypes)
+                             dtypes=dtypes),
+        ModelGenerator(fixtures_path=fixtures_path / "model", dtypes=dtypes),
     ]
 
     for gen in generators:

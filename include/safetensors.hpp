@@ -197,7 +197,9 @@ class SimpleJSONParser {
 // Function implementations
 inline CUDANet::DType get_cudanet_dtype(const std::string& dtype_str) {
     static const std::unordered_map<std::string, CUDANet::DType> dtype_map = {
-        {"F32", CUDANet::DType::FLOAT32}
+        {"F32", CUDANet::DType::FLOAT32},
+        {"I64", CUDANet::DType::INT64}
+
     };
 
     auto it = dtype_map.find(dtype_str);
@@ -209,7 +211,8 @@ inline CUDANet::DType get_cudanet_dtype(const std::string& dtype_str) {
 
 inline std::string get_safetensors_dtype(CUDANet::DType dtype) {
     static const std::unordered_map<CUDANet::DType, std::string> dtype_map = {
-        {CUDANet::DType::FLOAT32, "F32"}
+        {CUDANet::DType::FLOAT32, "F32"},
+        {CUDANet::DType::INT64, "I64"}
     };
 
     auto it = dtype_map.find(dtype);
