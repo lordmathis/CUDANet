@@ -1,6 +1,6 @@
 # CUDANet
 
-Convolutional Neural Network inference library running on CUDA.
+Deep learning inference library written from scratch with CUDA and CPU backends.
 
 ## Quickstart Guide
 
@@ -21,27 +21,45 @@ make
 **build and run tests**
 
 ```sh
-make test_main
+cmake -S .. -DCMAKE_CUDA_ARCHITECTURES=75 -DBUILD_TESTS=ON  # Replace with you cuda architecture
+make
 ./test/test_main
 ```
 
 ### Create Layers and Model
 
-```cpp
-CUDANet::Model *model =
-    new CUDANet::Model(inputSize, inputChannels, outputSize);
+Layers run on a backend. Create one first, then pass it to every layer you construct.
 
-// Conv2d
-CUDANet::Layers::Conv2d *conv2d = new CUDANet::Layers::Conv2d(
-    inputSize, inputChannels, kernelSize, stride, numFilters,
-    CUDANet::Layers::Padding::VALID,
-    CUDANet::Layers::ActivationType::NONE
+```cpp
+auto backend = CUDANet::BackendFactory::create(
+    CUDANet::CUDA_BACKEND,
+    CUDANet::BackendConfig{}
 );
 
-if (setWeights) {
-    conv2d->setWeights(getConv1Weights().data());
-}
-model->addLayer("conv1", conv2d);
+CUDANet::Model model{
+    CUDANet::Shape{1, 28, 28},
+    CUDANet::Shape{10}
+};
+
+// Conv2d
+CUDANet::Layers::Conv2d conv1{
+    CUDANet::Shape{1, 28, 28},  // input shape
+    CUDANet::Shape{8, 3, 3},    // kernel shape
+    CUDANet::Shape{1, 1},       // stride
+    CUDANet::Shape{1, 1},       // padding
+    backend.get()
+};
+
+// Activations are layers of their own
+CUDANet::Layers::Activation relu1{
+    CUDANet::Layers::RELU,
+    CUDANet::Shape{8, 28, 28},
+    backend.get()
+};
+
+conv1.set_weights(weights.data());
+model.register_layer("conv1", &conv1);
+model.register_layer("relu1", &relu1);
 ```
 
 ### Sequential and Functional API
@@ -49,8 +67,10 @@ model->addLayer("conv1", conv2d);
 Run prediction by passing the input through the layers in the order they have been added.
 
 ```cpp
-std::vector<float> input = {...};
-model->predict(input.data());
+CUDANet::Tensor input{CUDANet::Shape{1, 28, 28}, backend.get()};
+input.set_data(data.data());
+
+CUDANet::Tensor& output = model.predict(input);
 ```
 
 If you want to use more complex forward pass, using `Concat` or `Add` layers, you can subclass the model class and override the default `predict` function
@@ -62,30 +82,26 @@ class MyModel : public CUDANet::Model {
 
 ...
 
-float* MyModel::predict(const float* input) {
-    float* d_input = inputLayer->forward(input);
+CUDANet::Tensor& MyModel::predict(CUDANet::Tensor& input) {
+    CUDANet::Tensor& d_input = input;
 
-    d_conv1 = getLayer("conv1")->forward(d_input);
-    d_conv2 = getLayer("conv2")->forward(d_input);
+    CUDANet::Tensor& d_conv1 = get_layer("conv1")->forward(d_input);
+    CUDANet::Tensor& d_conv2 = get_layer("conv2")->forward(d_input);
 
-    d_output = concatLayer->forward(d_conv1, d_conv2);
+    CUDANet::Tensor& d_output = concatLayer->forward(d_conv1, d_conv2);
 
-    return outputLayer->forward(d_input);
+    return outputLayer->forward(d_output);
 }
 ```
 
 ### Load Pre-trained Weights
 
-CUDANet uses format similar to safetensors to load weights and biases.
+CUDANet uses the safetensors format to load weights and biases.
 
 ```
-[u_short version, u_int64 header size, header, tensor values]
+[u_int64 header size, JSON header, tensor values]
 ```
 
-where `header` is a csv format
+where `header` is a JSON object mapping tensor names to their dtype, shape and data offsets. Tensor names are matched to registered layers as `<layer_name>.<weight|bias|running_mean|running_var>`.
 
-```
-<tensor_name>,<tensor_size>,<tensor_offset>
-```
-
-To load weights call `load_weights` function on Model object. To export weights from pytorch you can use the `export_model_weights` function from `tools/utils.py`  script. Currently only float32 weights are supported
+To load weights call `load_weights` function on Model object. Currently float32 and int64 weights are supported.
