@@ -9,7 +9,6 @@ from torchvision import transforms
 
 def predict(model, categories, image_path):
     # Mirrors the preprocessing done by the C++ example (resize 256, crop 227),
-    # so both produce comparable outputs
     preprocess = transforms.Compose(
         [
             transforms.Resize(256),
