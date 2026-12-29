@@ -4,15 +4,22 @@ Inception v3 Inference on CUDANet
 
 ## Usage
 
-1. Export pytorch Inception v3 weights pretrained on ImageNet (requires pytorch and torchvision):
+1. Export pytorch Inception v3 weights pretrained on ImageNet (requires pytorch and torchvision). This writes `inception_v3.safetensors`:
 
 ```sh
 python inception_v3.py
 ```
 
-2. Follow the instructions from the repository root to build the CUDANet library.
+Optionally run the prediction with pytorch on an image to compare against the
+CUDANet result:
 
-3. Build Inception v3 (requires [OpenCV](https://opencv.org/) for image loading and preprocessing):
+```sh
+python inception_v3.py --image ../image.jpg
+```
+
+2. Follow the instructions from repository root to build CUDANet library.
+
+3. Build Inception v3 (requires [OpenCV](https://opencv.org/) for image loading and normalization)
 
 ```sh
 mkdir build
@@ -21,21 +28,33 @@ cmake -S ..
 make
 ```
 
-4. (Optional) Run tests
+4. Run tests
 
-Generate test input/output and resources by running `inception_blocks.py` in the `test` folder
+Or run everything (build, fixtures, tests) with:
+
+```sh
+./run_tests.sh
+```
+
+Generate test fixtures by running `generate_fixtures.py` in the `tests` folder
+(requires pytorch and torchvision):
+
+```sh
+cd tests
+python generate_fixtures.py
+```
 
 Build and run tests (requires [Google Test](https://github.com/google/googletest))
 
 ```sh
-cd build
 make test_inception_v3
 ./tests/test_inception_v3
 ```
 
-5. Run Inception v3 inference:
+5. Run Inception v3 inference
+
 ```sh
-inception_v3 ../inception_v3_weights.bin ../image.jpg
+inception_v3 ../inception_v3.safetensors ../image.jpg
 ```
 
 ## Note on Preprocessing

@@ -1,49 +1,50 @@
-#include "inception_v3.hpp"
+#include <cudanet.hpp>
 
-#include <cudanet.cuh>
 #include <iostream>
-#include <opencv2/opencv.hpp>
+#include <string>
 #include <vector>
 
+#include "inception_v3.hpp"
 
 int main(int argc, const char *const argv[]) {
     if (argc != 3) {
         std::cerr << "Usage: " << argv[0] << "<model_weights_path> <image_path>"
                   << std::endl;
-        return 1;  // Return error code indicating incorrect usage
+        return 1;
     }
 
-    std::string modelWeightsPath = argv[1];
-    std::string imagePath        = argv[2];
+    std::string model_weights_path = argv[1];
+    std::string image_path         = argv[2];
 
-    const shape2d inputSize     = {299, 299};
-    const int     inputChannels = 3;
-    const int     outputSize    = 1000;
+    const CUDANet::Shape input_shape{3, 299, 299};
+    const int            num_classes = 1000;
 
-    InceptionV3 *inception_v3 =
-        new InceptionV3(inputSize, inputChannels, outputSize);
-    // inception_v3->printSummary();
+    auto backend = CUDANet::BackendFactory::create(
+        CUDANet::BackendType::CPU_BACKEND, CUDANet::BackendConfig()
+    );
 
-    std::cout << std::endl;
+    InceptionV3 net{input_shape, num_classes, backend.get()};
 
-    inception_v3->loadWeights(modelWeightsPath);
+    net.load_weights(model_weights_path);
 
-    std::vector<float> imageData =
-        readAndNormalizeImage(imagePath, inputSize.first, inputSize.first);
+    std::vector<float> image_data =
+        read_and_normalize_image(image_path, 299, input_shape[1]);
 
-    // Print the size of the image data
-    const float *output = inception_v3->predict(imageData.data());
+    CUDANet::Tensor input{input_shape, backend.get()};
+    input.set_data(image_data.data());
 
-        // Get max index
-    int maxIndex = 0;
-    for (int i = 0; i < outputSize; i++) {
-        if (output[i] > output[maxIndex]) {
-            maxIndex = i;
+    CUDANet::Tensor& output = net.predict(input);
+    std::vector<float> output_data = output.to_host<float>();
+
+    int max_index = 0;
+    for (size_t i = 1; i < output_data.size(); i++) {
+        if (output_data[i] > output_data[max_index]) {
+            max_index = i;
         }
     }
 
-    std::string classLabel = CUDANet::Utils::IMAGENET_CLASS_MAP.at(maxIndex);
+    std::string class_label = CUDANet::Utils::IMAGENET_CLASS_MAP.at(max_index);
 
-    std::cout << "Prediction: " << maxIndex << " " << classLabel << std::endl;
+    std::cout << "Prediction: " << max_index << " " << class_label << std::endl;
     return 0;
 }

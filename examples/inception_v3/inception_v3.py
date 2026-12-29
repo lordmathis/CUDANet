@@ -1,24 +1,61 @@
-import torchvision
-import sys
-
-sys.path.append("../../tools")  # Ugly hack
-from utils import export_model_weights, print_model_parameters, predict
+import argparse
 
 import torch
+import torchvision
+from PIL import Image
+from safetensors.torch import save_file
+from torchvision import transforms
+
+
+def predict(model, categories, image_path):
+    preprocess = transforms.Compose(
+        [
+            transforms.Resize(299),
+            transforms.CenterCrop(299),
+            transforms.ToTensor(),
+            transforms.Normalize(
+                mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]
+            ),
+        ]
+    )
+
+    image = Image.open(image_path).convert("RGB")
+    input_batch = preprocess(image).unsqueeze(0)
+
+    with torch.no_grad():
+        logits = model(input_batch)
+
+    probabilities = torch.softmax(logits[0], dim=0)
+    top5 = torch.topk(probabilities, 5)
+    for probability, index in zip(top5.values.tolist(), top5.indices.tolist()):
+        print(f"{probability:.4f} {index:4d} {categories[index]}")
+
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="Export pretrained Inception v3 weights to safetensors and optionally run prediction"
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        default="inception_v3.safetensors",
+        help="Path of the exported safetensors file",
+    )
+    parser.add_argument(
+        "--image",
+        help="Run prediction on this image and print the top-5 classes",
+    )
+    args = parser.parse_args()
 
     weights = torchvision.models.Inception_V3_Weights.DEFAULT
     inception = torchvision.models.inception_v3(
         weights=weights,
-        transform_input=False
+        transform_input=False,
     )
-
-    inception.transform_input = False
     inception.eval()
 
-    export_model_weights(inception, "inception_v3_weights.bin")
+    save_file(inception.state_dict(), args.output)
+    print(f"Exported weights to {args.output}")
 
-    # class_labels = weights.meta["categories"]
-    # prediction = predict(inception, "bird.jpg")
-    # print(prediction, class_labels[prediction])
+    if args.image:
+        predict(inception, weights.meta["categories"], args.image)

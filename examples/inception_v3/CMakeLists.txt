@@ -50,4 +50,7 @@ endif()
 
 set_property(TARGET inception_v3 PROPERTY CXX_STANDARD 20)
 
-add_subdirectory(tests)
+option(BUILD_TESTS "Build tests" OFF)
+if(BUILD_TESTS)
+    add_subdirectory(tests)
+endif()
