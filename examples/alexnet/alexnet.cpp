@@ -108,7 +108,7 @@ AlexNet createModel(
     );
     add_layer(
         "pool2", std::make_unique<CUDANet::Layers::MaxPool2d>(
-            CUDANet::Shape{192, 13, 13}, CUDANet::Shape{3, 3},
+            CUDANet::Shape{192, 27, 27}, CUDANet::Shape{3, 3},
             CUDANet::Shape{2, 2}, CUDANet::Shape{0, 0}, backend
         )
     );
@@ -208,7 +208,7 @@ int main(int argc, const char *const argv[]) {
 
     // Read and normalize the image
     std::vector<float> imageData =
-        readAndNormalizeImage(imagePath, input_shape[1], input_shape[2]);
+        readAndNormalizeImage(imagePath, 256, input_shape[1]);
 
     CUDANet::Tensor input{input_shape, net.backend.get()};
     input.set_data(imageData.data());
