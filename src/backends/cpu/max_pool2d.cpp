@@ -1,16 +1,16 @@
 #include "backend/cpu/cpu.hpp"
 #include "tensor.hpp"
 
-using namespace CUDANet::Backends;
+using namespace ZetaNet::Backends;
 
-CUDANet::Tensor& CPU::max_pool2d(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Shape         pool_shape,
-    CUDANet::Shape         stride_shape,
-    CUDANet::Shape         padding_shape,
-    CUDANet::Shape         output_shape
+ZetaNet::Tensor& CPU::max_pool2d(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Shape         pool_shape,
+    ZetaNet::Shape         stride_shape,
+    ZetaNet::Shape         padding_shape,
+    ZetaNet::Shape         output_shape
 ) {
     switch (input.get_dtype()) {
         case DType::FLOAT32:
@@ -26,25 +26,25 @@ CUDANet::Tensor& CPU::max_pool2d(
     }
 }
 
-template CUDANet::Tensor& CPU::max_pool2d_impl<float>(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Shape         pool_shape,
-    CUDANet::Shape         stride_shape,
-    CUDANet::Shape         padding_shape,
-    CUDANet::Shape         output_shape
+template ZetaNet::Tensor& CPU::max_pool2d_impl<float>(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Shape         pool_shape,
+    ZetaNet::Shape         stride_shape,
+    ZetaNet::Shape         padding_shape,
+    ZetaNet::Shape         output_shape
 );
 
 template <typename T>
-CUDANet::Tensor& CPU::max_pool2d_impl(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Shape         pool_shape,
-    CUDANet::Shape         stride_shape,
-    CUDANet::Shape         padding_shape,
-    CUDANet::Shape         output_shape
+ZetaNet::Tensor& CPU::max_pool2d_impl(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Shape         pool_shape,
+    ZetaNet::Shape         stride_shape,
+    ZetaNet::Shape         padding_shape,
+    ZetaNet::Shape         output_shape
 ) {
     T* d_input = static_cast<T*>(input.device_ptr());
     T* d_output = static_cast<T*>(output.device_ptr());

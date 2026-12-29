@@ -1,4 +1,4 @@
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 #include "cuda_test_utils.hpp"
@@ -18,14 +18,14 @@ void run_sigmoid_test(const UnaryOpParams params) {
     auto expected_data = load_binary<T>(params.expected_path);
 
     auto backend = create_backend();
-    auto shape   = CUDANet::Shape{params.size};
+    auto shape   = ZetaNet::Shape{params.size};
 
     auto vector   = create_tensor<T>(shape, params.dtype, backend.get(), vector_data);
     auto expected = create_tensor<T>(shape, params.dtype, backend.get(), expected_data);
     auto output   = create_output_tensor<T>(shape, params.dtype, backend.get());
 
     auto grid_size = calc_grid_size(params.size);
-    CUDANet::Kernels::sigmoid<<<grid_size, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::sigmoid<<<grid_size, BLOCK_SIZE>>>(
         static_cast<const T*>(vector.device_ptr()),
         static_cast<T*>(output.device_ptr()), params.size
     );
@@ -37,7 +37,7 @@ template void run_sigmoid_test<float>(const UnaryOpParams params);
 
 TEST_P(SigmoidTest, SigmoidActivation) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_sigmoid_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";
@@ -64,14 +64,14 @@ void run_relu_test(const UnaryOpParams params) {
     auto expected_data = load_binary<T>(params.expected_path);
 
     auto backend = create_backend();
-    auto shape   = CUDANet::Shape{params.size};
+    auto shape   = ZetaNet::Shape{params.size};
 
     auto vector   = create_tensor<T>(shape, params.dtype, backend.get(), vector_data);
     auto expected = create_tensor<T>(shape, params.dtype, backend.get(), expected_data);
     auto output   = create_output_tensor<T>(shape, params.dtype, backend.get());
 
     auto grid_size = calc_grid_size(params.size);
-    CUDANet::Kernels::relu<<<grid_size, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::relu<<<grid_size, BLOCK_SIZE>>>(
         static_cast<const T*>(vector.device_ptr()),
         static_cast<T*>(output.device_ptr()), params.size
     );
@@ -83,7 +83,7 @@ template void run_relu_test<float>(const UnaryOpParams params);
 
 TEST_P(ReLUTest, ReLUActivation) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_relu_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";

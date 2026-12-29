@@ -27,7 +27,7 @@
         }                                                                      \
     } while (0)
 
-namespace CUDANet::Backends {
+namespace ZetaNet::Backends {
 
 template <DType dtype>
 struct cuda_dtype_map;
@@ -53,89 +53,89 @@ class CUDA : public Backend {
     void  deallocate(void* ptr) override;
 
     // Tensor ops dispatchers
-    void print(const CUDANet::Tensor& input) override;
-    void zero(CUDANet::Tensor& input) override;
-    void fill(CUDANet::Tensor& input, int value) override;
+    void print(const ZetaNet::Tensor& input) override;
+    void zero(ZetaNet::Tensor& input) override;
+    void fill(ZetaNet::Tensor& input, int value) override;
 
     void
-    copy_to_device(CUDANet::Tensor& tensor, const void* data, size_t size) override;
+    copy_to_device(ZetaNet::Tensor& tensor, const void* data, size_t size) override;
 
-    void copy_to_host(CUDANet::Tensor& tensor, void* output);
+    void copy_to_host(ZetaNet::Tensor& tensor, void* output);
 
-    void sum(const CUDANet::Tensor& input, CUDANet::Tensor& sum) override;
-    void max(const CUDANet::Tensor& input, CUDANet::Tensor& max) override;
+    void sum(const ZetaNet::Tensor& input, ZetaNet::Tensor& sum) override;
+    void max(const ZetaNet::Tensor& input, ZetaNet::Tensor& max) override;
 
     // Layer ops dispatchers
-    void relu(CUDANet::Tensor& tensor) override;
-    void sigmoid(CUDANet::Tensor& tensor) override;
+    void relu(ZetaNet::Tensor& tensor) override;
+    void sigmoid(ZetaNet::Tensor& tensor) override;
     void softmax(
-        CUDANet::Tensor& tensor,
-        CUDANet::Tensor& temp_max,
-        CUDANet::Tensor& temp_sum
+        ZetaNet::Tensor& tensor,
+        ZetaNet::Tensor& temp_max,
+        ZetaNet::Tensor& temp_sum
     ) override;
 
-    CUDANet::Tensor& dense(
-        const CUDANet::Tensor& weights,
-        const CUDANet::Tensor& biases,
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor&       output,
+    ZetaNet::Tensor& dense(
+        const ZetaNet::Tensor& weights,
+        const ZetaNet::Tensor& biases,
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor&       output,
         const size_t           input_size,
         const size_t           output_size
     ) override;
 
-    CUDANet::Tensor& conv2d(
-        const CUDANet::Tensor& weights,
-        const CUDANet::Tensor& biases,
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor&       output,
-        const CUDANet::Shape   in_shape,
-        const CUDANet::Shape   padding_shape,
-        const CUDANet::Shape   kernel_shape,
-        const CUDANet::Shape   stride_shape,
-        const CUDANet::Shape   out_shape
+    ZetaNet::Tensor& conv2d(
+        const ZetaNet::Tensor& weights,
+        const ZetaNet::Tensor& biases,
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor&       output,
+        const ZetaNet::Shape   in_shape,
+        const ZetaNet::Shape   padding_shape,
+        const ZetaNet::Shape   kernel_shape,
+        const ZetaNet::Shape   stride_shape,
+        const ZetaNet::Shape   out_shape
     ) override;
 
-    CUDANet::Tensor& max_pool2d(
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor&       output,
-        CUDANet::Shape         input_shape,
-        CUDANet::Shape         pool_shape,
-        CUDANet::Shape         stride_shape,
-        CUDANet::Shape         padding_shape,
-        CUDANet::Shape         output_shape
+    ZetaNet::Tensor& max_pool2d(
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor&       output,
+        ZetaNet::Shape         input_shape,
+        ZetaNet::Shape         pool_shape,
+        ZetaNet::Shape         stride_shape,
+        ZetaNet::Shape         padding_shape,
+        ZetaNet::Shape         output_shape
     ) override;
 
-    CUDANet::Tensor& avg_pool2d(
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor&       output,
-        CUDANet::Shape         input_shape,
-        CUDANet::Shape         pool_shape,
-        CUDANet::Shape         stride_shape,
-        CUDANet::Shape         padding_shape,
-        CUDANet::Shape         output_shape
+    ZetaNet::Tensor& avg_pool2d(
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor&       output,
+        ZetaNet::Shape         input_shape,
+        ZetaNet::Shape         pool_shape,
+        ZetaNet::Shape         stride_shape,
+        ZetaNet::Shape         padding_shape,
+        ZetaNet::Shape         output_shape
     ) override;
 
-    CUDANet::Tensor& batch_norm(
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor&       output,
-        CUDANet::Shape         input_shape,
-        CUDANet::Tensor&       weights,
-        CUDANet::Tensor&       biases,
-        CUDANet::Tensor&       running_mean,
-        CUDANet::Tensor&       running_var,
-        CUDANet::Tensor&       epsilon
+    ZetaNet::Tensor& batch_norm(
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor&       output,
+        ZetaNet::Shape         input_shape,
+        ZetaNet::Tensor&       weights,
+        ZetaNet::Tensor&       biases,
+        ZetaNet::Tensor&       running_mean,
+        ZetaNet::Tensor&       running_var,
+        ZetaNet::Tensor&       epsilon
     ) override;
 
-    CUDANet::Tensor& concat(
-        CUDANet::Tensor& input_a,
-        CUDANet::Tensor& input_b,
-        CUDANet::Tensor& output
+    ZetaNet::Tensor& concat(
+        ZetaNet::Tensor& input_a,
+        ZetaNet::Tensor& input_b,
+        ZetaNet::Tensor& output
     ) override;
 
-    CUDANet::Tensor& add(
-        CUDANet::Tensor& input_a,
-        CUDANet::Tensor& input_b,
-        CUDANet::Tensor& output
+    ZetaNet::Tensor& add(
+        ZetaNet::Tensor& input_a,
+        ZetaNet::Tensor& input_b,
+        ZetaNet::Tensor& output
     ) override;
 
   private:
@@ -144,107 +144,107 @@ class CUDA : public Backend {
 
     // Tensor ops template impls
     template <typename T>
-    void print_impl(const CUDANet::Tensor& input);
+    void print_impl(const ZetaNet::Tensor& input);
 
     template <typename T>
-    void fill_impl(CUDANet::Tensor& input, int value);
+    void fill_impl(ZetaNet::Tensor& input, int value);
 
     template <typename T>
-    void copy_to_device_impl(CUDANet::Tensor& tensor, const void* data, size_t size);
+    void copy_to_device_impl(ZetaNet::Tensor& tensor, const void* data, size_t size);
 
     template <typename T>
-    void copy_to_host_impl(CUDANet::Tensor& tensor, void* data);
+    void copy_to_host_impl(ZetaNet::Tensor& tensor, void* data);
 
     template <typename T>
-    void sum_impl(const CUDANet::Tensor& input, CUDANet::Tensor& sum);
+    void sum_impl(const ZetaNet::Tensor& input, ZetaNet::Tensor& sum);
 
     template <typename T>
-    void max_impl(const CUDANet::Tensor& input, CUDANet::Tensor& max);
+    void max_impl(const ZetaNet::Tensor& input, ZetaNet::Tensor& max);
 
     // Layer ops template impls
     template <typename T>
-    void relu_impl(CUDANet::Tensor& tensor);
+    void relu_impl(ZetaNet::Tensor& tensor);
 
     template <typename T>
-    void sigmoid_impl(CUDANet::Tensor& tensor);
+    void sigmoid_impl(ZetaNet::Tensor& tensor);
 
     template <typename T>
     void softmax_impl(
-        CUDANet::Tensor& tensor,
-        CUDANet::Tensor& temp_max,
-        CUDANet::Tensor& temp_sum
+        ZetaNet::Tensor& tensor,
+        ZetaNet::Tensor& temp_max,
+        ZetaNet::Tensor& temp_sum
     );
 
     template <typename T>
-    CUDANet::Tensor& dense_impl(
-        const CUDANet::Tensor& weights,
-        const CUDANet::Tensor& biases,
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor&       output,
+    ZetaNet::Tensor& dense_impl(
+        const ZetaNet::Tensor& weights,
+        const ZetaNet::Tensor& biases,
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor&       output,
         const size_t           input_size,
         const size_t           output_size
     );
 
     template <typename T>
-    CUDANet::Tensor& conv2d_impl(
-        const CUDANet::Tensor& weights,
-        const CUDANet::Tensor& biases,
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor&       output,
-        const CUDANet::Shape   in_shape,
-        const CUDANet::Shape   padding_shape,
-        const CUDANet::Shape   kernel_shape,
-        const CUDANet::Shape   stride_shape,
-        const CUDANet::Shape   out_shape
+    ZetaNet::Tensor& conv2d_impl(
+        const ZetaNet::Tensor& weights,
+        const ZetaNet::Tensor& biases,
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor&       output,
+        const ZetaNet::Shape   in_shape,
+        const ZetaNet::Shape   padding_shape,
+        const ZetaNet::Shape   kernel_shape,
+        const ZetaNet::Shape   stride_shape,
+        const ZetaNet::Shape   out_shape
     );
 
     template <typename T>
-    CUDANet::Tensor& max_pool2d_impl(
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor&       output,
-        CUDANet::Shape         input_shape,
-        CUDANet::Shape         pool_shape,
-        CUDANet::Shape         stride_shape,
-        CUDANet::Shape         padding_shape,
-        CUDANet::Shape         output_shape
+    ZetaNet::Tensor& max_pool2d_impl(
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor&       output,
+        ZetaNet::Shape         input_shape,
+        ZetaNet::Shape         pool_shape,
+        ZetaNet::Shape         stride_shape,
+        ZetaNet::Shape         padding_shape,
+        ZetaNet::Shape         output_shape
     );
 
     template <typename T>
-    CUDANet::Tensor& avg_pool2d_impl(
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor&       output,
-        CUDANet::Shape         input_shape,
-        CUDANet::Shape         pool_shape,
-        CUDANet::Shape         stride_shape,
-        CUDANet::Shape         padding_shape,
-        CUDANet::Shape         output_shape
+    ZetaNet::Tensor& avg_pool2d_impl(
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor&       output,
+        ZetaNet::Shape         input_shape,
+        ZetaNet::Shape         pool_shape,
+        ZetaNet::Shape         stride_shape,
+        ZetaNet::Shape         padding_shape,
+        ZetaNet::Shape         output_shape
     );
 
     template <typename T>
-    CUDANet::Tensor& batch_norm_impl(
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor&       output,
-        CUDANet::Shape         input_shape,
-        CUDANet::Tensor&       weights,
-        CUDANet::Tensor&       biases,
-        CUDANet::Tensor&       running_mean,
-        CUDANet::Tensor&       running_var,
-        CUDANet::Tensor&       epsilon
+    ZetaNet::Tensor& batch_norm_impl(
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor&       output,
+        ZetaNet::Shape         input_shape,
+        ZetaNet::Tensor&       weights,
+        ZetaNet::Tensor&       biases,
+        ZetaNet::Tensor&       running_mean,
+        ZetaNet::Tensor&       running_var,
+        ZetaNet::Tensor&       epsilon
     );
 
     template <typename T>
-    CUDANet::Tensor& concat_impl(
-        CUDANet::Tensor& input_a,
-        CUDANet::Tensor& input_b,
-        CUDANet::Tensor& output
+    ZetaNet::Tensor& concat_impl(
+        ZetaNet::Tensor& input_a,
+        ZetaNet::Tensor& input_b,
+        ZetaNet::Tensor& output
     );
 
     template <typename T>
-    CUDANet::Tensor& add_impl(
-        CUDANet::Tensor& input_a,
-        CUDANet::Tensor& input_b,
-        CUDANet::Tensor& output
+    ZetaNet::Tensor& add_impl(
+        ZetaNet::Tensor& input_a,
+        ZetaNet::Tensor& input_b,
+        ZetaNet::Tensor& output
     );
 };
 
-}  // namespace CUDANet::Backends
+}  // namespace ZetaNet::Backends

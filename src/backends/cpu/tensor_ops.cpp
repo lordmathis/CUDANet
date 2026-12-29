@@ -5,9 +5,9 @@
 #include "backend.hpp"
 #include "backend/cpu/cpu.hpp"
 
-using namespace CUDANet::Backends;
+using namespace ZetaNet::Backends;
 
-void CPU::print(const CUDANet::Tensor &input) {
+void CPU::print(const ZetaNet::Tensor &input) {
     switch (input.get_dtype()) {
     case DType::FLOAT32:
         print_impl<float>(input);
@@ -19,10 +19,10 @@ void CPU::print(const CUDANet::Tensor &input) {
     }
 }
 
-template void CPU::print_impl<float> (const CUDANet::Tensor &input);
+template void CPU::print_impl<float> (const ZetaNet::Tensor &input);
 
 template <typename T>
-void CPU::print_impl(const CUDANet::Tensor &input) {
+void CPU::print_impl(const ZetaNet::Tensor &input) {
     auto length = input.numel();
     T* d_ptr = static_cast<T*>(input.device_ptr());
     for (size_t i = 0; i < length; ++i) {
@@ -32,11 +32,11 @@ void CPU::print_impl(const CUDANet::Tensor &input) {
     std::cout << std::endl;
 }
 
-void CPU::zero(CUDANet::Tensor &input) {
+void CPU::zero(ZetaNet::Tensor &input) {
     fill(input, 0);
 }
 
-void CPU::fill(CUDANet::Tensor &input, int value) {
+void CPU::fill(ZetaNet::Tensor &input, int value) {
     switch (input.get_dtype()) {
     case DType::FLOAT32:
         fill_impl<float>(input, value);
@@ -48,10 +48,10 @@ void CPU::fill(CUDANet::Tensor &input, int value) {
     }
 }
 
-template void CPU::fill_impl<float>(CUDANet::Tensor &input, int value);
+template void CPU::fill_impl<float>(ZetaNet::Tensor &input, int value);
 
 template <typename T>
-void CPU::fill_impl(CUDANet::Tensor &input, int value) {
+void CPU::fill_impl(ZetaNet::Tensor &input, int value) {
     auto length = input.numel();
     T* d_ptr = static_cast<T*>(input.device_ptr());
     for (size_t i = 0; i < length; ++i) {
@@ -59,7 +59,7 @@ void CPU::fill_impl(CUDANet::Tensor &input, int value) {
     }
 }
 
-void CPU::copy_to_device(CUDANet::Tensor &tensor, const void *data, size_t size) {
+void CPU::copy_to_device(ZetaNet::Tensor &tensor, const void *data, size_t size) {
     switch (tensor.get_dtype()) {
     case DType::FLOAT32:
         copy_to_device_impl<float>(tensor, data, size);
@@ -71,10 +71,10 @@ void CPU::copy_to_device(CUDANet::Tensor &tensor, const void *data, size_t size)
     }
 }
 
-template void CPU::copy_to_device_impl<float>(CUDANet::Tensor &tensor, const void *data, size_t size);
+template void CPU::copy_to_device_impl<float>(ZetaNet::Tensor &tensor, const void *data, size_t size);
 
 template <typename T>
-void CPU::copy_to_device_impl(CUDANet::Tensor &tensor, const void *data, size_t size) {
+void CPU::copy_to_device_impl(ZetaNet::Tensor &tensor, const void *data, size_t size) {
     if (size > tensor.size()) {
         throw std::runtime_error("Size of data exceeds tensor size");
     }
@@ -82,7 +82,7 @@ void CPU::copy_to_device_impl(CUDANet::Tensor &tensor, const void *data, size_t 
     std::memcpy(d_ptr, data, size);
 }
 
-void CPU::copy_to_host(CUDANet::Tensor &tensor, void* output) {
+void CPU::copy_to_host(ZetaNet::Tensor &tensor, void* output) {
     switch (tensor.get_dtype()) {
     case DType::FLOAT32:
         copy_to_host_impl<float>(tensor, output);
@@ -93,14 +93,14 @@ void CPU::copy_to_host(CUDANet::Tensor &tensor, void* output) {
     }
 }
 
-template void CPU::copy_to_host_impl<float>(CUDANet::Tensor &tensor, void* output);
+template void CPU::copy_to_host_impl<float>(ZetaNet::Tensor &tensor, void* output);
 
 template <typename T>
-void CPU::copy_to_host_impl(CUDANet::Tensor &tensor, void* output) {
+void CPU::copy_to_host_impl(ZetaNet::Tensor &tensor, void* output) {
     std::memcpy(output, tensor.device_ptr(), tensor.size());
 }
 
-void CPU::sum(const CUDANet::Tensor &input, CUDANet::Tensor &sum) {
+void CPU::sum(const ZetaNet::Tensor &input, ZetaNet::Tensor &sum) {
     switch (input.get_dtype()) {
     case DType::FLOAT32:
         sum_impl<float>(input, sum);
@@ -112,10 +112,10 @@ void CPU::sum(const CUDANet::Tensor &input, CUDANet::Tensor &sum) {
     }
 }
 
-template void CPU::sum_impl<float>(const CUDANet::Tensor &input, CUDANet::Tensor &sum);
+template void CPU::sum_impl<float>(const ZetaNet::Tensor &input, ZetaNet::Tensor &sum);
 
 template <typename T>
-void CPU::sum_impl(const CUDANet::Tensor &input, CUDANet::Tensor &sum) {
+void CPU::sum_impl(const ZetaNet::Tensor &input, ZetaNet::Tensor &sum) {
     auto length = input.numel();
     T result = 0;
     T* input_ptr = static_cast<T*>(input.device_ptr());
@@ -128,7 +128,7 @@ void CPU::sum_impl(const CUDANet::Tensor &input, CUDANet::Tensor &sum) {
     sum_ptr[0] = result;
 }
 
-void CPU::max(const CUDANet::Tensor &input, CUDANet::Tensor &max) {
+void CPU::max(const ZetaNet::Tensor &input, ZetaNet::Tensor &max) {
     switch (input.get_dtype()) {
     case DType::FLOAT32:
         max_impl<float>(input, max);
@@ -140,10 +140,10 @@ void CPU::max(const CUDANet::Tensor &input, CUDANet::Tensor &max) {
     }
 }
 
-template void CPU::max_impl<float>(const CUDANet::Tensor &input, CUDANet::Tensor &max);
+template void CPU::max_impl<float>(const ZetaNet::Tensor &input, ZetaNet::Tensor &max);
 
 template <typename T>
-void CPU::max_impl(const CUDANet::Tensor &input, CUDANet::Tensor &max) {
+void CPU::max_impl(const ZetaNet::Tensor &input, ZetaNet::Tensor &max) {
     auto length = input.numel();
     T result = std::numeric_limits<T>::lowest();
     T* input_ptr = static_cast<T*>(input.device_ptr());

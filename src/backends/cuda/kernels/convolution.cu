@@ -2,7 +2,7 @@
 
 #include "backend/cuda/kernels/convolution.cuh"
 
-using namespace CUDANet;
+using namespace ZetaNet;
 
 template __global__ void Kernels::convolution<float>(
     const float* __restrict__ d_input,

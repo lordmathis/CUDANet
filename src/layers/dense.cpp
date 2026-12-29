@@ -3,12 +3,12 @@
 
 #include "layers/dense.hpp"
 
-using namespace CUDANet::Layers;
+using namespace ZetaNet::Layers;
 
-Dense::Dense(CUDANet::Shape in_shape, CUDANet::Shape out_shape, CUDANet::Backend* backend)
+Dense::Dense(ZetaNet::Shape in_shape, ZetaNet::Shape out_shape, ZetaNet::Backend* backend)
     : Dense(in_shape, out_shape, backend->get_default_dtype(), backend) {}
 
-Dense::Dense(CUDANet::Shape in_shape, CUDANet::Shape out_shape, CUDANet::DType dtype, CUDANet::Backend* backend)
+Dense::Dense(ZetaNet::Shape in_shape, ZetaNet::Shape out_shape, ZetaNet::DType dtype, ZetaNet::Backend* backend)
     : backend(backend),
       in_shape(in_shape),
       out_shape(out_shape) {
@@ -23,9 +23,9 @@ Dense::Dense(CUDANet::Shape in_shape, CUDANet::Shape out_shape, CUDANet::DType d
 
     this->dtype = dtype;
 
-    weights = CUDANet::Tensor(Shape{out_shape[0], in_shape[0]}, dtype, backend);
-    biases = CUDANet::Tensor(Shape{out_shape[0]}, dtype, backend);
-    output = CUDANet::Tensor(Shape{out_shape[0]}, dtype, backend);
+    weights = ZetaNet::Tensor(Shape{out_shape[0], in_shape[0]}, dtype, backend);
+    biases = ZetaNet::Tensor(Shape{out_shape[0]}, dtype, backend);
+    output = ZetaNet::Tensor(Shape{out_shape[0]}, dtype, backend);
 
     weights.zero();
     biases.zero();
@@ -34,17 +34,17 @@ Dense::Dense(CUDANet::Shape in_shape, CUDANet::Shape out_shape, CUDANet::DType d
 
 Dense::~Dense() {}
 
-CUDANet::Tensor& Dense::forward(CUDANet::Tensor& input) {
+ZetaNet::Tensor& Dense::forward(ZetaNet::Tensor& input) {
     output.zero();
     backend->dense(weights, biases, input, output, in_shape[0], out_shape[0]);
     return output;
 }
 
-CUDANet::Shape Dense::input_shape() {
+ZetaNet::Shape Dense::input_shape() {
     return in_shape;
 }
 
-CUDANet::Shape Dense::output_shape() {
+ZetaNet::Shape Dense::output_shape() {
     return out_shape;
 }
 
@@ -73,6 +73,6 @@ size_t Dense::get_biases_size() {
     return biases.size();
 }
 
-CUDANet::DType Dense::get_dtype() {
+ZetaNet::DType Dense::get_dtype() {
     return dtype;
 }

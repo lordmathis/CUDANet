@@ -11,11 +11,11 @@
 
 #include "model.hpp"
 
-using namespace CUDANet;
+using namespace ZetaNet;
 
 Model::Model(
-    const CUDANet::Shape input_shape,
-    const CUDANet::Shape output_shape
+    const ZetaNet::Shape input_shape,
+    const ZetaNet::Shape output_shape
 )
     : in_shape(input_shape),
       out_shape(output_shape),
@@ -24,8 +24,8 @@ Model::Model(
 
 Model::~Model() {};
 
-CUDANet::Tensor& Model::predict(CUDANet::Tensor& input) {
-    CUDANet::Tensor* current = &input;
+ZetaNet::Tensor& Model::predict(ZetaNet::Tensor& input) {
+    ZetaNet::Tensor* current = &input;
     for (const auto& [name, layer_ptr] : layers) {
         current = &(layer_ptr->forward(*current));
     }
@@ -147,7 +147,7 @@ void Model::load_weights(const std::string& path) {
 
 bool Model::validate() {
     bool valid = true;
-    CUDANet::Shape shape = in_shape;
+    ZetaNet::Shape shape = in_shape;
 
     for (const auto& [name, layer_ptr] : layers) {
         if (layer_ptr->input_shape() != shape) {

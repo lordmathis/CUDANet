@@ -2,37 +2,37 @@
 
 #include "layer.hpp"
 
-namespace CUDANet::Layers {
+namespace ZetaNet::Layers {
 
 /**
  * @brief 2D convolutional layer
  *
  */
-class Conv2d : public CUDANet::Layer {
+class Conv2d : public ZetaNet::Layer {
   public:
     Conv2d(
-        CUDANet::Shape    input_shape,
-        CUDANet::Shape    kernel_shape,
-        CUDANet::Shape    stride_shape,
-        CUDANet::Shape    padding_shape,
-        CUDANet::Backend* backend
+        ZetaNet::Shape    input_shape,
+        ZetaNet::Shape    kernel_shape,
+        ZetaNet::Shape    stride_shape,
+        ZetaNet::Shape    padding_shape,
+        ZetaNet::Backend* backend
     );
     Conv2d(
-        CUDANet::Shape    input_shape,
-        CUDANet::Shape    kernel_shape,
-        CUDANet::Shape    stride_shape,
-        CUDANet::Shape    padding_shape,
-        CUDANet::DType    dtype,
-        CUDANet::Backend* backend
+        ZetaNet::Shape    input_shape,
+        ZetaNet::Shape    kernel_shape,
+        ZetaNet::Shape    stride_shape,
+        ZetaNet::Shape    padding_shape,
+        ZetaNet::DType    dtype,
+        ZetaNet::Backend* backend
     );
 
     ~Conv2d();
 
-    CUDANet::Tensor& forward(CUDANet::Tensor& input) override;
+    ZetaNet::Tensor& forward(ZetaNet::Tensor& input) override;
 
-    CUDANet::Shape input_shape() override;
+    ZetaNet::Shape input_shape() override;
 
-    CUDANet::Shape output_shape() override;
+    ZetaNet::Shape output_shape() override;
 
     size_t input_size() override;
 
@@ -46,24 +46,24 @@ class Conv2d : public CUDANet::Layer {
 
     size_t get_biases_size() override;
 
-    CUDANet::DType get_dtype() override;
+    ZetaNet::DType get_dtype() override;
 
-    CUDANet::Shape get_padding_shape();
+    ZetaNet::Shape get_padding_shape();
 
   private:
-    CUDANet::Backend* backend;
+    ZetaNet::Backend* backend;
 
-    CUDANet::Shape in_shape;
-    CUDANet::Shape out_shape;
+    ZetaNet::Shape in_shape;
+    ZetaNet::Shape out_shape;
 
-    CUDANet::Shape kernel_shape;
-    CUDANet::Shape stride_shape;
-    CUDANet::Shape padding_shape;
+    ZetaNet::Shape kernel_shape;
+    ZetaNet::Shape stride_shape;
+    ZetaNet::Shape padding_shape;
 
-    CUDANet::Tensor weights;
-    CUDANet::Tensor biases;
+    ZetaNet::Tensor weights;
+    ZetaNet::Tensor biases;
 
-    CUDANet::Tensor output;
+    ZetaNet::Tensor output;
 };
 
-}  // namespace CUDANet::Layers
+}  // namespace ZetaNet::Layers

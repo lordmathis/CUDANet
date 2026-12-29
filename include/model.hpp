@@ -7,7 +7,7 @@
 #include "layer.hpp"
 #include "module.hpp"
 
-namespace CUDANet {
+namespace ZetaNet {
 
 enum TensorType {
     WEIGHT,
@@ -26,12 +26,12 @@ struct TensorInfo {
 
 class Model {
   public:
-    Model(const CUDANet::Shape input_shape, const CUDANet::Shape output_shape);
+    Model(const ZetaNet::Shape input_shape, const ZetaNet::Shape output_shape);
     ~Model();
 
-    virtual CUDANet::Tensor& predict(CUDANet::Tensor& input);
+    virtual ZetaNet::Tensor& predict(ZetaNet::Tensor& input);
 
-    CUDANet::Layer* get_layer(const std::string& name);
+    ZetaNet::Layer* get_layer(const std::string& name);
 
     void register_layer(const std::string& name, Layer* layer);
 
@@ -44,13 +44,13 @@ class Model {
     void print_summary();
 
   protected:
-    CUDANet::Shape in_shape;
-    CUDANet::Shape out_shape;
+    ZetaNet::Shape in_shape;
+    ZetaNet::Shape out_shape;
 
-    CUDANet::Tensor output;
+    ZetaNet::Tensor output;
 
     std::vector<std::pair<std::string, Layer*>> layers;
     std::unordered_map<std::string, Layer*>     layer_map;
 };
 
-}  // namespace CUDANet
+}  // namespace ZetaNet

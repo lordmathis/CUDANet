@@ -1,4 +1,4 @@
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 
@@ -7,15 +7,15 @@ class TestBatchNorm2dLayer : public ::testing::TestWithParam<BackendParams> {};
 TEST_P(TestBatchNorm2dLayer, HandlesCorrectShape) {
     auto bp = GetParam();
 
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
 
-    auto input_shape = CUDANet::Shape{3, 128, 128};
+    auto input_shape = ZetaNet::Shape{3, 128, 128};
     auto epsilon     = 1e-5f;
 
-    auto batch_norm = CUDANet::Layers::BatchNorm2d{
+    auto batch_norm = ZetaNet::Layers::BatchNorm2d{
         input_shape, epsilon, backend.get()
     };
 
@@ -23,7 +23,7 @@ TEST_P(TestBatchNorm2dLayer, HandlesCorrectShape) {
     EXPECT_EQ(batch_norm.output_shape(), input_shape);
 
     auto dtype      = backend.get()->get_default_dtype();
-    auto dtype_size = CUDANet::dtype_size(dtype);
+    auto dtype_size = ZetaNet::dtype_size(dtype);
 
     EXPECT_EQ(batch_norm.get_weights_size(), dtype_size * 3);
     EXPECT_EQ(batch_norm.get_biases_size(), dtype_size * 3);
@@ -37,18 +37,18 @@ TEST_P(TestBatchNorm2dLayer, HandlesCorrectShape) {
 TEST_P(TestBatchNorm2dLayer, ThrowsExceptionsForIncorrectShapes) {
     auto bp = GetParam();
 
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
 
     EXPECT_THROW(
-        (CUDANet::Layers::BatchNorm2d{
-            CUDANet::Shape{8, 8},
+        (ZetaNet::Layers::BatchNorm2d{
+            ZetaNet::Shape{8, 8},
             1e-5f,
             backend.get()
         }),
-        CUDANet::InvalidShapeException
+        ZetaNet::InvalidShapeException
     );
 }
 
@@ -59,7 +59,7 @@ INSTANTIATE_TEST_SUITE_P(
 );
 
 struct BatchNorm2dParams {
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
     size_t         input_0;
     size_t         input_1;
     size_t         input_2;
@@ -107,7 +107,7 @@ class BatchNorm2dForwardTest
 
 template <typename T>
 void run_batch_norm_forward_test(const BatchNorm2dParams params, const BackendParams bp) {
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
@@ -121,9 +121,9 @@ void run_batch_norm_forward_test(const BatchNorm2dParams params, const BackendPa
     auto input_data    = load_binary<T>(params.input_path);
     auto expected_data = load_binary<T>(params.expected_path);
 
-    auto input_shape = CUDANet::Shape{params.input_0, params.input_1, params.input_2};
+    auto input_shape = ZetaNet::Shape{params.input_0, params.input_1, params.input_2};
 
-    auto batch_norm = CUDANet::Layers::BatchNorm2d{
+    auto batch_norm = ZetaNet::Layers::BatchNorm2d{
         input_shape, params.epsilon, backend.get()
     };
 
@@ -151,7 +151,7 @@ template void run_batch_norm_forward_test<float>(const BatchNorm2dParams params,
 
 TEST_P(BatchNorm2dForwardTest, LayerForward) {
     auto [param, bp] = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         try {
             run_batch_norm_forward_test<float>(param, bp);
         } catch (const NotImplemented&) {

@@ -1,4 +1,4 @@
-#include <cudanet.hpp>
+#include <zetanet.hpp>
 #include <opencv2/opencv.hpp>
 #include <algorithm>
 #include <iostream>
@@ -50,138 +50,138 @@ read_and_normalize_image(const std::string &image_path, int resize_size, int cro
 }
 
 struct AlexNet {
-    std::unique_ptr<CUDANet::Backend> backend;
-    std::vector<std::unique_ptr<CUDANet::Layer>> layers;
-    std::unique_ptr<CUDANet::Model> model;
+    std::unique_ptr<ZetaNet::Backend> backend;
+    std::vector<std::unique_ptr<ZetaNet::Layer>> layers;
+    std::unique_ptr<ZetaNet::Model> model;
 };
 
 AlexNet create_model(
-    const CUDANet::Shape input_shape,
-    const CUDANet::Shape output_shape
+    const ZetaNet::Shape input_shape,
+    const ZetaNet::Shape output_shape
 ) {
     AlexNet net;
-    net.backend = CUDANet::BackendFactory::create(
-        CUDANet::BackendType::CPU_BACKEND,
-        CUDANet::BackendConfig()
+    net.backend = ZetaNet::BackendFactory::create(
+        ZetaNet::BackendType::CPU_BACKEND,
+        ZetaNet::BackendConfig()
     );
-    CUDANet::Backend* backend = net.backend.get();
+    ZetaNet::Backend* backend = net.backend.get();
 
-    net.model = std::make_unique<CUDANet::Model>(input_shape, output_shape);
-    CUDANet::Model& model = *net.model;
+    net.model = std::make_unique<ZetaNet::Model>(input_shape, output_shape);
+    ZetaNet::Model& model = *net.model;
 
     auto add_layer = [&](const std::string& name, auto layer) {
-        CUDANet::Layer* layer_ptr = layer.get();
+        ZetaNet::Layer* layer_ptr = layer.get();
         net.layers.push_back(std::move(layer));
         model.register_layer(name, layer_ptr);
     };
 
     // Block 1
     add_layer(
-        "features.0", std::make_unique<CUDANet::Layers::Conv2d>(
-            input_shape, CUDANet::Shape{64, 11, 11}, CUDANet::Shape{4, 4},
-            CUDANet::Shape{2, 2}, backend
+        "features.0", std::make_unique<ZetaNet::Layers::Conv2d>(
+            input_shape, ZetaNet::Shape{64, 11, 11}, ZetaNet::Shape{4, 4},
+            ZetaNet::Shape{2, 2}, backend
         )
     );
     add_layer(
-        "features.1", std::make_unique<CUDANet::Layers::Activation>(
-            CUDANet::Layers::RELU, CUDANet::Shape{64 * 56 * 56}, backend
+        "features.1", std::make_unique<ZetaNet::Layers::Activation>(
+            ZetaNet::Layers::RELU, ZetaNet::Shape{64 * 56 * 56}, backend
         )
     );
     add_layer(
-        "pool1", std::make_unique<CUDANet::Layers::MaxPool2d>(
-            CUDANet::Shape{64, 56, 56}, CUDANet::Shape{3, 3},
-            CUDANet::Shape{2, 2}, CUDANet::Shape{0, 0}, backend
+        "pool1", std::make_unique<ZetaNet::Layers::MaxPool2d>(
+            ZetaNet::Shape{64, 56, 56}, ZetaNet::Shape{3, 3},
+            ZetaNet::Shape{2, 2}, ZetaNet::Shape{0, 0}, backend
         )
     );
 
     // Block 2
     add_layer(
-        "features.3", std::make_unique<CUDANet::Layers::Conv2d>(
-            CUDANet::Shape{64, 27, 27}, CUDANet::Shape{192, 5, 5},
-            CUDANet::Shape{1, 1}, CUDANet::Shape{2, 2}, backend
+        "features.3", std::make_unique<ZetaNet::Layers::Conv2d>(
+            ZetaNet::Shape{64, 27, 27}, ZetaNet::Shape{192, 5, 5},
+            ZetaNet::Shape{1, 1}, ZetaNet::Shape{2, 2}, backend
         )
     );
     add_layer(
-        "features.4", std::make_unique<CUDANet::Layers::Activation>(
-            CUDANet::Layers::RELU, CUDANet::Shape{192 * 27 * 27}, backend
+        "features.4", std::make_unique<ZetaNet::Layers::Activation>(
+            ZetaNet::Layers::RELU, ZetaNet::Shape{192 * 27 * 27}, backend
         )
     );
     add_layer(
-        "pool2", std::make_unique<CUDANet::Layers::MaxPool2d>(
-            CUDANet::Shape{192, 27, 27}, CUDANet::Shape{3, 3},
-            CUDANet::Shape{2, 2}, CUDANet::Shape{0, 0}, backend
+        "pool2", std::make_unique<ZetaNet::Layers::MaxPool2d>(
+            ZetaNet::Shape{192, 27, 27}, ZetaNet::Shape{3, 3},
+            ZetaNet::Shape{2, 2}, ZetaNet::Shape{0, 0}, backend
         )
     );
 
     // Block 3
     add_layer(
-        "features.6", std::make_unique<CUDANet::Layers::Conv2d>(
-            CUDANet::Shape{192, 13, 13}, CUDANet::Shape{384, 3, 3},
-            CUDANet::Shape{1, 1}, CUDANet::Shape{1, 1}, backend
+        "features.6", std::make_unique<ZetaNet::Layers::Conv2d>(
+            ZetaNet::Shape{192, 13, 13}, ZetaNet::Shape{384, 3, 3},
+            ZetaNet::Shape{1, 1}, ZetaNet::Shape{1, 1}, backend
         )
     );
     add_layer(
-        "features.7", std::make_unique<CUDANet::Layers::Activation>(
-            CUDANet::Layers::RELU, CUDANet::Shape{384 * 13 * 13}, backend
+        "features.7", std::make_unique<ZetaNet::Layers::Activation>(
+            ZetaNet::Layers::RELU, ZetaNet::Shape{384 * 13 * 13}, backend
         )
     );
 
     // Block 4
     add_layer(
-        "features.8", std::make_unique<CUDANet::Layers::Conv2d>(
-            CUDANet::Shape{384, 13, 13}, CUDANet::Shape{256, 3, 3},
-            CUDANet::Shape{1, 1}, CUDANet::Shape{1, 1}, backend
+        "features.8", std::make_unique<ZetaNet::Layers::Conv2d>(
+            ZetaNet::Shape{384, 13, 13}, ZetaNet::Shape{256, 3, 3},
+            ZetaNet::Shape{1, 1}, ZetaNet::Shape{1, 1}, backend
         )
     );
     add_layer(
-        "features.9", std::make_unique<CUDANet::Layers::Activation>(
-            CUDANet::Layers::RELU, CUDANet::Shape{256 * 13 * 13}, backend
+        "features.9", std::make_unique<ZetaNet::Layers::Activation>(
+            ZetaNet::Layers::RELU, ZetaNet::Shape{256 * 13 * 13}, backend
         )
     );
 
     // Block 5
     add_layer(
-        "features.10", std::make_unique<CUDANet::Layers::Conv2d>(
-            CUDANet::Shape{256, 13, 13}, CUDANet::Shape{256, 3, 3},
-            CUDANet::Shape{1, 1}, CUDANet::Shape{1, 1}, backend
+        "features.10", std::make_unique<ZetaNet::Layers::Conv2d>(
+            ZetaNet::Shape{256, 13, 13}, ZetaNet::Shape{256, 3, 3},
+            ZetaNet::Shape{1, 1}, ZetaNet::Shape{1, 1}, backend
         )
     );
     add_layer(
-        "features.11", std::make_unique<CUDANet::Layers::Activation>(
-            CUDANet::Layers::RELU, CUDANet::Shape{256 * 13 * 13}, backend
+        "features.11", std::make_unique<ZetaNet::Layers::Activation>(
+            ZetaNet::Layers::RELU, ZetaNet::Shape{256 * 13 * 13}, backend
         )
     );
     add_layer(
-        "pool5", std::make_unique<CUDANet::Layers::MaxPool2d>(
-            CUDANet::Shape{256, 13, 13}, CUDANet::Shape{3, 3},
-            CUDANet::Shape{2, 2}, CUDANet::Shape{0, 0}, backend
+        "pool5", std::make_unique<ZetaNet::Layers::MaxPool2d>(
+            ZetaNet::Shape{256, 13, 13}, ZetaNet::Shape{3, 3},
+            ZetaNet::Shape{2, 2}, ZetaNet::Shape{0, 0}, backend
         )
     );
 
     // Classifier
     add_layer(
-        "classifier.1", std::make_unique<CUDANet::Layers::Dense>(
-            CUDANet::Shape{256 * 6 * 6}, CUDANet::Shape{4096}, backend
+        "classifier.1", std::make_unique<ZetaNet::Layers::Dense>(
+            ZetaNet::Shape{256 * 6 * 6}, ZetaNet::Shape{4096}, backend
         )
     );
     add_layer(
-        "classifier.2", std::make_unique<CUDANet::Layers::Activation>(
-            CUDANet::Layers::RELU, CUDANet::Shape{4096}, backend
+        "classifier.2", std::make_unique<ZetaNet::Layers::Activation>(
+            ZetaNet::Layers::RELU, ZetaNet::Shape{4096}, backend
         )
     );
     add_layer(
-        "classifier.4", std::make_unique<CUDANet::Layers::Dense>(
-            CUDANet::Shape{4096}, CUDANet::Shape{4096}, backend
+        "classifier.4", std::make_unique<ZetaNet::Layers::Dense>(
+            ZetaNet::Shape{4096}, ZetaNet::Shape{4096}, backend
         )
     );
     add_layer(
-        "classifier.5", std::make_unique<CUDANet::Layers::Activation>(
-            CUDANet::Layers::RELU, CUDANet::Shape{4096}, backend
+        "classifier.5", std::make_unique<ZetaNet::Layers::Activation>(
+            ZetaNet::Layers::RELU, ZetaNet::Shape{4096}, backend
         )
     );
     add_layer(
-        "classifier.6", std::make_unique<CUDANet::Layers::Dense>(
-            CUDANet::Shape{4096}, output_shape, backend
+        "classifier.6", std::make_unique<ZetaNet::Layers::Dense>(
+            ZetaNet::Shape{4096}, output_shape, backend
         )
     );
 
@@ -199,8 +199,8 @@ int main(int argc, const char *const argv[]) {
     std::string model_weights_path = argv[1];
     std::string image_path        = argv[2];
 
-    const CUDANet::Shape input_shape{3, 227, 227};
-    const CUDANet::Shape output_shape{1000};
+    const ZetaNet::Shape input_shape{3, 227, 227};
+    const ZetaNet::Shape output_shape{1000};
 
     AlexNet net = create_model(input_shape, output_shape);
 
@@ -210,10 +210,10 @@ int main(int argc, const char *const argv[]) {
     std::vector<float> image_data =
         read_and_normalize_image(image_path, 256, input_shape[1]);
 
-    CUDANet::Tensor input{input_shape, net.backend.get()};
+    ZetaNet::Tensor input{input_shape, net.backend.get()};
     input.set_data(image_data.data());
 
-    CUDANet::Tensor& output = net.model->predict(input);
+    ZetaNet::Tensor& output = net.model->predict(input);
     std::vector<float> output_data = output.to_host<float>();
 
     // Get max index
@@ -224,7 +224,7 @@ int main(int argc, const char *const argv[]) {
         }
     }
 
-    std::string class_label = CUDANet::Utils::IMAGENET_CLASS_MAP.at(max_index);
+    std::string class_label = ZetaNet::Utils::IMAGENET_CLASS_MAP.at(max_index);
 
     std::cout << "Prediction: " << max_index << " " << class_label << std::endl;
     return 0;

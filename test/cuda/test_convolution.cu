@@ -1,4 +1,4 @@
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 #include "cuda_test_utils.hpp"
@@ -14,21 +14,21 @@ void run_convolution_test(const ConvolutionParams params) {
 
     auto backend = create_backend();
 
-    auto input_shape = CUDANet::Shape{params.inC, params.inH, params.inW};
-    auto kernel_shape = CUDANet::Shape{params.kC, params.kH, params.kW};
-    auto padding_shape = CUDANet::Shape{params.pH, params.pW};
-    auto stride_shape = CUDANet::Shape{params.sH, params.sW};
-    auto output_shape = CUDANet::Shape{params.outC, params.outH, params.outW};
+    auto input_shape = ZetaNet::Shape{params.inC, params.inH, params.inW};
+    auto kernel_shape = ZetaNet::Shape{params.kC, params.kH, params.kW};
+    auto padding_shape = ZetaNet::Shape{params.pH, params.pW};
+    auto stride_shape = ZetaNet::Shape{params.sH, params.sW};
+    auto output_shape = ZetaNet::Shape{params.outC, params.outH, params.outW};
 
     auto input = create_tensor<T>(
         input_shape, params.dtype, backend.get(), input_data
     );
     auto kernel = create_tensor<T>(
-        CUDANet::Shape{params.outC, params.inC, params.kH, params.kW},
+        ZetaNet::Shape{params.outC, params.inC, params.kH, params.kW},
         params.dtype, backend.get(), kernel_data
     );
     auto bias = create_tensor<T>(
-        CUDANet::Shape{params.outC}, params.dtype, backend.get(), bias_data
+        ZetaNet::Shape{params.outC}, params.dtype, backend.get(), bias_data
     );
     auto expected = create_tensor<T>(
         output_shape, params.dtype, backend.get(), expected_data
@@ -43,7 +43,7 @@ void run_convolution_test(const ConvolutionParams params) {
         (params.outC + block_size.z - 1) / block_size.z
     );
 
-    CUDANet::Kernels::convolution<<<grid_size, block_size>>>(
+    ZetaNet::Kernels::convolution<<<grid_size, block_size>>>(
         static_cast<const T*>(input.device_ptr()),
         static_cast<const T*>(kernel.device_ptr()),
         static_cast<const T*>(bias.device_ptr()),
@@ -62,7 +62,7 @@ template void run_convolution_test<float>(const ConvolutionParams params);
 
 TEST_P(ConvolutionTest, ConvolutionForward) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_convolution_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";

@@ -1,12 +1,12 @@
 #pragma once
 
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 
 inline auto create_backend() {
-    return CUDANet::BackendFactory::create(
-        CUDANet::BackendType::CUDA_BACKEND, CUDANet::BackendConfig()
+    return ZetaNet::BackendFactory::create(
+        ZetaNet::BackendType::CUDA_BACKEND, ZetaNet::BackendConfig()
     );
 }
 
@@ -15,7 +15,7 @@ inline size_t calc_grid_size(size_t size) {
 }
 
 struct UnaryOpParams {
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
     size_t         size;
     std::string    vector_path;
     std::string    expected_path;
@@ -37,7 +37,7 @@ inline std::vector<ParamType> initialize_unary_params(
 }
 
 struct BinaryOpParams {
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
     size_t         size;
     std::string    path_a;
     std::string    path_b;
@@ -59,7 +59,7 @@ inline std::vector<BinaryOpParams> initialize_binary_params(
 }
 
 struct MatVecMulParams {
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
     size_t         rows;
     size_t         cols;
     std::string    matrix_path;
@@ -83,7 +83,7 @@ inline std::vector<MatVecMulParams> initialize_mat_vec_mul_params(
 }
 
 struct VecScaleParams {
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
     size_t         size;
     std::string    vector_path;
     std::string    scale_path;
@@ -107,7 +107,7 @@ inline std::vector<VecScaleParams> initialize_vec_scale_params(
 }
 
 struct PoolParams {
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
     size_t         inC, inH, inW;
     size_t         outH, outW;
     size_t         kH, kW;
@@ -136,7 +136,7 @@ inline std::vector<PoolParams> initialize_pool_params(
 }
 
 struct ConvolutionParams {
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
     size_t         inC, inH, inW;
     size_t         kC, kH, kW;
     size_t         sH, sW;

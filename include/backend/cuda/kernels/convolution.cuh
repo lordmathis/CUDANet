@@ -3,7 +3,7 @@
 #include <cuda_runtime.h>
 #include "layer.hpp"
 
-namespace CUDANet::Kernels {
+namespace ZetaNet::Kernels {
 
 template <typename T>
 __global__ void convolution(
@@ -18,4 +18,4 @@ __global__ void convolution(
     const Shape output_shape
 );
 
-}  // namespace CUDANet::Kernels
+}  // namespace ZetaNet::Kernels

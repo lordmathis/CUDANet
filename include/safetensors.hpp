@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 // Adapted from https://github.com/carsonpo/safetensors.cpp
-// (libtorch dependency replaced with CUDANet)
+// (libtorch dependency replaced with ZetaNet)
 
 // MIT License
 
@@ -50,7 +50,7 @@
 
 #include "tensor.hpp"
 
-namespace CUDANet::safetensors {
+namespace ZetaNet::safetensors {
 
 // Exception class
 class SafetensorsException : public std::runtime_error {
@@ -67,14 +67,14 @@ struct TensorInfo {
 };
 
 struct TensorData {
-    CUDANet::Shape shape;
-    CUDANet::DType dtype;
+    ZetaNet::Shape shape;
+    ZetaNet::DType dtype;
     std::vector<char> data;
 };
 
 // Function declarations
-inline CUDANet::DType get_cudanet_dtype(const std::string& dtype_str);
-inline std::string    get_safetensors_dtype(CUDANet::DType dtype);
+inline ZetaNet::DType get_zetanet_dtype(const std::string& dtype_str);
+inline std::string    get_safetensors_dtype(ZetaNet::DType dtype);
 inline void
 validate_string_length(const std::string& str, const std::string& context);
 
@@ -195,10 +195,10 @@ class SimpleJSONParser {
 };
 
 // Function implementations
-inline CUDANet::DType get_cudanet_dtype(const std::string& dtype_str) {
-    static const std::unordered_map<std::string, CUDANet::DType> dtype_map = {
-        {"F32", CUDANet::DType::FLOAT32},
-        {"I64", CUDANet::DType::INT64}
+inline ZetaNet::DType get_zetanet_dtype(const std::string& dtype_str) {
+    static const std::unordered_map<std::string, ZetaNet::DType> dtype_map = {
+        {"F32", ZetaNet::DType::FLOAT32},
+        {"I64", ZetaNet::DType::INT64}
 
     };
 
@@ -209,10 +209,10 @@ inline CUDANet::DType get_cudanet_dtype(const std::string& dtype_str) {
     throw SafetensorsException("Unsupported dtype: " + dtype_str);
 }
 
-inline std::string get_safetensors_dtype(CUDANet::DType dtype) {
-    static const std::unordered_map<CUDANet::DType, std::string> dtype_map = {
-        {CUDANet::DType::FLOAT32, "F32"},
-        {CUDANet::DType::INT64, "I64"}
+inline std::string get_safetensors_dtype(ZetaNet::DType dtype) {
+    static const std::unordered_map<ZetaNet::DType, std::string> dtype_map = {
+        {ZetaNet::DType::FLOAT32, "F32"},
+        {ZetaNet::DType::INT64, "I64"}
     };
 
     auto it = dtype_map.find(dtype);
@@ -315,8 +315,8 @@ load_safetensors(const std::string& filename) {
                 shape_vec.push_back((size_t) elm);
             }
 
-            CUDANet::DType dtype = get_cudanet_dtype(info.dtype);
-            CUDANet::Shape tensor_shape = CUDANet::Shape{shape_vec};
+            ZetaNet::DType dtype = get_zetanet_dtype(info.dtype);
+            ZetaNet::Shape tensor_shape = ZetaNet::Shape{shape_vec};
 
             if (data_start + info.data_offsets[1] > (char *) mapped_file + file_size) {
                 throw SafetensorsException("Tensor data exceeds file lenght");
@@ -342,6 +342,6 @@ load_safetensors(const std::string& filename) {
     }
 }
 
-}  // namespace CUDANet::safetensors
+}  // namespace ZetaNet::safetensors
 
 #endif  // SAFETENSORS_HPP

@@ -1,7 +1,7 @@
 #include "layer.hpp"
 #include "backend/cuda/kernels/pool.cuh"
 
-using namespace CUDANet;
+using namespace ZetaNet;
 
 template __global__ void Kernels::max_pool<float>(
     const float* __restrict__ d_input,

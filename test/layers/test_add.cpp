@@ -1,4 +1,4 @@
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 
@@ -7,31 +7,31 @@ class TestAddLayer : public ::testing::TestWithParam<BackendParams> {};
 TEST_P(TestAddLayer, HandlesCorrectShape) {
     auto bp = GetParam();
 
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
 
-    auto shape = CUDANet::Shape{128};
+    auto shape = ZetaNet::Shape{128};
 
-    EXPECT_NO_THROW((CUDANet::Layers::Add{shape, shape, backend.get()}));
+    EXPECT_NO_THROW((ZetaNet::Layers::Add{shape, shape, backend.get()}));
 }
 
 TEST_P(TestAddLayer, ThrowsExceptionsForIncorrectShapes) {
     auto bp = GetParam();
 
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
 
     EXPECT_THROW(
-        (CUDANet::Layers::Add{
-            CUDANet::Shape{1},
-            CUDANet::Shape{1, 1},
+        (ZetaNet::Layers::Add{
+            ZetaNet::Shape{1},
+            ZetaNet::Shape{1, 1},
             backend.get()
         }),
-        CUDANet::InvalidShapeException
+        ZetaNet::InvalidShapeException
     );
 }
 
@@ -42,7 +42,7 @@ INSTANTIATE_TEST_SUITE_P(
 );
 
 struct AddParams {
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
     size_t         size;
     std::string    input_a_path;
     std::string    input_b_path;
@@ -72,7 +72,7 @@ class AddForwardTest
 
 template <typename T>
 void run_add_forward_test(const AddParams params, const BackendParams bp) {
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
@@ -82,7 +82,7 @@ void run_add_forward_test(const AddParams params, const BackendParams bp) {
 
     auto expected_data = load_binary<T>(params.expected_path);
 
-    auto shape = CUDANet::Shape{params.size};
+    auto shape = ZetaNet::Shape{params.size};
 
     auto input_a = create_tensor<T>(
         shape, params.dtype, backend.get(), input_a_data
@@ -94,7 +94,7 @@ void run_add_forward_test(const AddParams params, const BackendParams bp) {
         shape, params.dtype, backend.get(), expected_data
     );
 
-    auto add = CUDANet::Layers::Add(shape, shape, backend.get());
+    auto add = ZetaNet::Layers::Add(shape, shape, backend.get());
 
     auto& output = add.forward(input_a, input_b);
 
@@ -105,7 +105,7 @@ template void run_add_forward_test<float>(const AddParams params, const BackendP
 
 TEST_P(AddForwardTest, LayerForward) {
     auto [param, bp] = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         try {
             run_add_forward_test<float>(param, bp);
         } catch (const NotImplemented&) {

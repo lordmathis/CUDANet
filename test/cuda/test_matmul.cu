@@ -1,4 +1,4 @@
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 #include "cuda_test_utils.hpp"
@@ -19,17 +19,17 @@ void run_mat_vec_mul_test(const MatVecMulParams params) {
 
     auto backend = create_backend();
 
-    auto matrix_shape = CUDANet::Shape{params.rows, params.cols};
+    auto matrix_shape = ZetaNet::Shape{params.rows, params.cols};
     auto matrix       = create_tensor<T>(
         matrix_shape, params.dtype, backend.get(), matrix_data
     );
 
-    auto vector_shape = CUDANet::Shape{params.cols};
+    auto vector_shape = ZetaNet::Shape{params.cols};
     auto vector       = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), vector_data
     );
 
-    auto expected_shape = CUDANet::Shape{params.rows};
+    auto expected_shape = ZetaNet::Shape{params.rows};
     auto expected       = create_tensor<T>(
         expected_shape, params.dtype, backend.get(), expected_data
     );
@@ -39,7 +39,7 @@ void run_mat_vec_mul_test(const MatVecMulParams params) {
 
     auto grid_size = calc_grid_size(std::max(params.rows, params.cols));
 
-    CUDANet::Kernels::mat_vec_mul<<<grid_size, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::mat_vec_mul<<<grid_size, BLOCK_SIZE>>>(
         static_cast<const T*>(matrix.device_ptr()),
         static_cast<const T*>(vector.device_ptr()),
         static_cast<T*>(output.device_ptr()), params.cols, params.rows
@@ -52,7 +52,7 @@ template void run_mat_vec_mul_test<float>(const MatVecMulParams params);
 
 TEST_P(MatVecMulTest, MatrixVectorMultiplication) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_mat_vec_mul_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";
@@ -81,7 +81,7 @@ void run_vec_vec_add_test(const BinaryOpParams params) {
 
     auto backend = create_backend();
 
-    auto vector_shape = CUDANet::Shape{params.size};
+    auto vector_shape = ZetaNet::Shape{params.size};
 
     auto vector_a = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), vector_a_data
@@ -97,7 +97,7 @@ void run_vec_vec_add_test(const BinaryOpParams params) {
 
     auto grid_size = calc_grid_size(params.size);
 
-    CUDANet::Kernels::vec_vec_add<<<grid_size, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::vec_vec_add<<<grid_size, BLOCK_SIZE>>>(
         static_cast<const T*>(vector_a.device_ptr()),
         static_cast<const T*>(vector_b.device_ptr()),
         static_cast<T*>(output.device_ptr()), params.size
@@ -110,7 +110,7 @@ template void run_vec_vec_add_test<float>(const BinaryOpParams params);
 
 TEST_P(VecVecAddTest, VectorVectorAddition) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_vec_vec_add_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";
@@ -139,7 +139,7 @@ void run_vec_vec_sub_test(const BinaryOpParams params) {
 
     auto backend = create_backend();
 
-    auto vector_shape = CUDANet::Shape{params.size};
+    auto vector_shape = ZetaNet::Shape{params.size};
 
     auto vector_a = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), vector_a_data
@@ -155,7 +155,7 @@ void run_vec_vec_sub_test(const BinaryOpParams params) {
 
     auto grid_size = calc_grid_size(params.size);
 
-    CUDANet::Kernels::vec_vec_sub<<<grid_size, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::vec_vec_sub<<<grid_size, BLOCK_SIZE>>>(
         static_cast<const T*>(vector_a.device_ptr()),
         static_cast<const T*>(vector_b.device_ptr()),
         static_cast<T*>(output.device_ptr()), params.size
@@ -168,7 +168,7 @@ template void run_vec_vec_sub_test<float>(const BinaryOpParams params);
 
 TEST_P(VecVecSubTest, VectorVectorSubtraction) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_vec_vec_sub_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";
@@ -197,7 +197,7 @@ void run_vec_vec_mul_test(const BinaryOpParams params) {
 
     auto backend = create_backend();
 
-    auto vector_shape = CUDANet::Shape{params.size};
+    auto vector_shape = ZetaNet::Shape{params.size};
 
     auto vector_a = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), vector_a_data
@@ -213,7 +213,7 @@ void run_vec_vec_mul_test(const BinaryOpParams params) {
 
     auto grid_size = calc_grid_size(params.size);
 
-    CUDANet::Kernels::vec_vec_mul<<<grid_size, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::vec_vec_mul<<<grid_size, BLOCK_SIZE>>>(
         static_cast<const T*>(vector_a.device_ptr()),
         static_cast<const T*>(vector_b.device_ptr()),
         static_cast<T*>(output.device_ptr()), params.size
@@ -226,7 +226,7 @@ template void run_vec_vec_mul_test<float>(const BinaryOpParams params);
 
 TEST_P(VecVecMulTest, VectorVectorMultiplication) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_vec_vec_mul_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";
@@ -255,13 +255,13 @@ void run_vec_scalar_sub_test(const BinaryOpParams params) {
 
     auto backend = create_backend();
 
-    auto vector_shape = CUDANet::Shape{params.size};
+    auto vector_shape = ZetaNet::Shape{params.size};
 
     auto vector = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), vector_data
     );
     auto scalar = create_tensor<T>(
-        CUDANet::Shape{1}, params.dtype, backend.get(), scalar_data
+        ZetaNet::Shape{1}, params.dtype, backend.get(), scalar_data
     );
     auto expected = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), expected_data
@@ -271,7 +271,7 @@ void run_vec_scalar_sub_test(const BinaryOpParams params) {
 
     auto grid_size = calc_grid_size(params.size);
 
-    CUDANet::Kernels::vec_scalar_sub<<<grid_size, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::vec_scalar_sub<<<grid_size, BLOCK_SIZE>>>(
         static_cast<const T*>(vector.device_ptr()),
         static_cast<T*>(output.device_ptr()),
         static_cast<const T*>(scalar.device_ptr()), params.size
@@ -284,7 +284,7 @@ template void run_vec_scalar_sub_test<float>(const BinaryOpParams params);
 
 TEST_P(VecScalarSubTest, VectorScalarSubtraction) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_vec_scalar_sub_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";
@@ -313,13 +313,13 @@ void run_vec_scalar_add_test(const BinaryOpParams params) {
 
     auto backend = create_backend();
 
-    auto vector_shape = CUDANet::Shape{params.size};
+    auto vector_shape = ZetaNet::Shape{params.size};
 
     auto vector = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), vector_data
     );
     auto scalar = create_tensor<T>(
-        CUDANet::Shape{1}, params.dtype, backend.get(), scalar_data
+        ZetaNet::Shape{1}, params.dtype, backend.get(), scalar_data
     );
     auto expected = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), expected_data
@@ -329,7 +329,7 @@ void run_vec_scalar_add_test(const BinaryOpParams params) {
 
     auto grid_size = calc_grid_size(params.size);
 
-    CUDANet::Kernels::vec_scalar_add<<<grid_size, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::vec_scalar_add<<<grid_size, BLOCK_SIZE>>>(
         static_cast<const T*>(vector.device_ptr()),
         static_cast<T*>(output.device_ptr()),
         static_cast<const T*>(scalar.device_ptr()), params.size
@@ -342,7 +342,7 @@ template void run_vec_scalar_add_test<float>(const BinaryOpParams params);
 
 TEST_P(VecScalarAddTest, VectorScalarAddition) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_vec_scalar_add_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";
@@ -371,13 +371,13 @@ void run_vec_scalar_div_test(const BinaryOpParams params) {
 
     auto backend = create_backend();
 
-    auto vector_shape = CUDANet::Shape{params.size};
+    auto vector_shape = ZetaNet::Shape{params.size};
 
     auto vector = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), vector_data
     );
     auto scalar = create_tensor<T>(
-        CUDANet::Shape{1}, params.dtype, backend.get(), scalar_data
+        ZetaNet::Shape{1}, params.dtype, backend.get(), scalar_data
     );
     auto expected = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), expected_data
@@ -387,7 +387,7 @@ void run_vec_scalar_div_test(const BinaryOpParams params) {
 
     auto grid_size = calc_grid_size(params.size);
 
-    CUDANet::Kernels::vec_scalar_div<<<grid_size, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::vec_scalar_div<<<grid_size, BLOCK_SIZE>>>(
         static_cast<const T*>(vector.device_ptr()),
         static_cast<T*>(output.device_ptr()),
         static_cast<const T*>(scalar.device_ptr()), params.size
@@ -400,7 +400,7 @@ template void run_vec_scalar_div_test<float>(const BinaryOpParams params);
 
 TEST_P(VecScalarDivTest, VectorScalarDivision) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_vec_scalar_div_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";
@@ -429,13 +429,13 @@ void run_vec_scalar_mul_test(const BinaryOpParams params) {
 
     auto backend = create_backend();
 
-    auto vector_shape = CUDANet::Shape{params.size};
+    auto vector_shape = ZetaNet::Shape{params.size};
 
     auto vector = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), vector_data
     );
     auto scalar = create_tensor<T>(
-        CUDANet::Shape{1}, params.dtype, backend.get(), scalar_data
+        ZetaNet::Shape{1}, params.dtype, backend.get(), scalar_data
     );
     auto expected = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), expected_data
@@ -445,7 +445,7 @@ void run_vec_scalar_mul_test(const BinaryOpParams params) {
 
     auto grid_size = calc_grid_size(params.size);
 
-    CUDANet::Kernels::vec_scalar_mul<<<grid_size, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::vec_scalar_mul<<<grid_size, BLOCK_SIZE>>>(
         static_cast<const T*>(vector.device_ptr()),
         static_cast<T*>(output.device_ptr()),
         static_cast<const T*>(scalar.device_ptr()), params.size
@@ -458,7 +458,7 @@ template void run_vec_scalar_mul_test<float>(const BinaryOpParams params);
 
 TEST_P(VecScalarMulTest, VectorScalarMultiplication) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_vec_scalar_mul_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";
@@ -486,7 +486,7 @@ void run_vec_exp_test(const UnaryOpParams params) {
 
     auto backend = create_backend();
 
-    auto vector_shape = CUDANet::Shape{params.size};
+    auto vector_shape = ZetaNet::Shape{params.size};
 
     auto vector = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), vector_data
@@ -499,7 +499,7 @@ void run_vec_exp_test(const UnaryOpParams params) {
 
     auto grid_size = calc_grid_size(params.size);
 
-    CUDANet::Kernels::vec_exp<<<grid_size, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::vec_exp<<<grid_size, BLOCK_SIZE>>>(
         static_cast<const T*>(vector.device_ptr()),
         static_cast<T*>(output.device_ptr()), params.size
     );
@@ -511,7 +511,7 @@ template void run_vec_exp_test<float>(const UnaryOpParams params);
 
 TEST_P(VecExpTest, VectorExponentiation) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_vec_exp_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";
@@ -539,7 +539,7 @@ void run_vec_sqrt_test(const UnaryOpParams params) {
 
     auto backend = create_backend();
 
-    auto vector_shape = CUDANet::Shape{params.size};
+    auto vector_shape = ZetaNet::Shape{params.size};
 
     auto vector = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), vector_data
@@ -552,7 +552,7 @@ void run_vec_sqrt_test(const UnaryOpParams params) {
 
     auto grid_size = calc_grid_size(params.size);
 
-    CUDANet::Kernels::vec_sqrt<<<grid_size, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::vec_sqrt<<<grid_size, BLOCK_SIZE>>>(
         static_cast<const T*>(vector.device_ptr()),
         static_cast<T*>(output.device_ptr()), params.size
     );
@@ -564,7 +564,7 @@ template void run_vec_sqrt_test<float>(const UnaryOpParams params);
 
 TEST_P(VecSqrtTest, VectorSquareRoot) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_vec_sqrt_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";
@@ -594,16 +594,16 @@ void run_vec_scale_test(const VecScaleParams params) {
 
     auto backend = create_backend();
 
-    auto vector_shape = CUDANet::Shape{params.size};
+    auto vector_shape = ZetaNet::Shape{params.size};
 
     auto vector = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), vector_data
     );
     auto scale = create_tensor<T>(
-        CUDANet::Shape{1}, params.dtype, backend.get(), scale_data
+        ZetaNet::Shape{1}, params.dtype, backend.get(), scale_data
     );
     auto epsilon = create_tensor<T>(
-        CUDANet::Shape{1}, params.dtype, backend.get(), epsilon_data
+        ZetaNet::Shape{1}, params.dtype, backend.get(), epsilon_data
     );
     auto expected = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), expected_data
@@ -613,7 +613,7 @@ void run_vec_scale_test(const VecScaleParams params) {
 
     auto grid_size = calc_grid_size(params.size);
 
-    CUDANet::Kernels::vec_scale<<<grid_size, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::vec_scale<<<grid_size, BLOCK_SIZE>>>(
         static_cast<const T*>(vector.device_ptr()),
         static_cast<T*>(output.device_ptr()),
         static_cast<const T*>(scale.device_ptr()),
@@ -627,7 +627,7 @@ template void run_vec_scale_test<float>(const VecScaleParams params);
 
 TEST_P(VecScaleTest, VectorScaling) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_vec_scale_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";
@@ -655,20 +655,20 @@ void run_max_reduce_test(const UnaryOpParams params) {
 
     auto backend = create_backend();
 
-    auto vector_shape = CUDANet::Shape{params.size};
+    auto vector_shape = ZetaNet::Shape{params.size};
     auto vector       = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), vector_data
     );
 
     size_t num_blocks      = calc_grid_size(params.size);
-    auto   expected_shape = CUDANet::Shape{num_blocks};
+    auto   expected_shape = ZetaNet::Shape{num_blocks};
     auto   expected       = create_tensor<T>(
         expected_shape, params.dtype, backend.get(), expected_data
     );
     auto output =
         create_output_tensor<T>(expected_shape, params.dtype, backend.get());
 
-    CUDANet::Kernels::max_reduce<<<num_blocks, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::max_reduce<<<num_blocks, BLOCK_SIZE>>>(
         static_cast<const T*>(vector.device_ptr()),
         static_cast<T*>(output.device_ptr()), params.size
     );
@@ -680,7 +680,7 @@ template void run_max_reduce_test<float>(const UnaryOpParams params);
 
 TEST_P(MaxReduceTest, MaximumReduction) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_max_reduce_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";
@@ -708,20 +708,20 @@ void run_sum_reduce_test(const UnaryOpParams params) {
 
     auto backend = create_backend();
 
-    auto vector_shape = CUDANet::Shape{params.size};
+    auto vector_shape = ZetaNet::Shape{params.size};
     auto vector       = create_tensor<T>(
         vector_shape, params.dtype, backend.get(), vector_data
     );
 
     size_t num_blocks      = calc_grid_size(params.size);
-    auto   expected_shape = CUDANet::Shape{num_blocks};
+    auto   expected_shape = ZetaNet::Shape{num_blocks};
     auto   expected       = create_tensor<T>(
         expected_shape, params.dtype, backend.get(), expected_data
     );
     auto output =
         create_output_tensor<T>(expected_shape, params.dtype, backend.get());
 
-    CUDANet::Kernels::sum_reduce<<<num_blocks, BLOCK_SIZE>>>(
+    ZetaNet::Kernels::sum_reduce<<<num_blocks, BLOCK_SIZE>>>(
         static_cast<const T*>(vector.device_ptr()),
         static_cast<T*>(output.device_ptr()), params.size
     );
@@ -733,7 +733,7 @@ template void run_sum_reduce_test<float>(const UnaryOpParams params);
 
 TEST_P(SumReduceTest, SummationReduction) {
     auto param = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         run_sum_reduce_test<float>(param);
     } else {
         GTEST_SKIP() << "Unsupported dtype";

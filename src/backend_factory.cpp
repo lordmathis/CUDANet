@@ -7,7 +7,7 @@
 #include "backend.hpp"
 #include "backend/cpu/cpu.hpp"
 
-namespace CUDANet {
+namespace ZetaNet {
 
 std::unique_ptr<Backend>
 BackendFactory::create(BackendType backend_type, const BackendConfig& config) {
@@ -15,11 +15,11 @@ BackendFactory::create(BackendType backend_type, const BackendConfig& config) {
         case BackendType::CUDA_BACKEND: {
 #ifdef USE_CUDA
 
-            if (!CUDANet::Backends::CUDA::is_cuda_available()) {
+            if (!ZetaNet::Backends::CUDA::is_cuda_available()) {
                 throw std::runtime_error("No CUDA devices found");
             }
 
-            auto cuda = std::make_unique<CUDANet::Backends::CUDA>(config);
+            auto cuda = std::make_unique<ZetaNet::Backends::CUDA>(config);
             return cuda;
 
 #else
@@ -29,7 +29,7 @@ BackendFactory::create(BackendType backend_type, const BackendConfig& config) {
 #endif
         } break;
         case BackendType::CPU_BACKEND: {
-            auto cpu = std::make_unique<CUDANet::Backends::CPU>(config);
+            auto cpu = std::make_unique<ZetaNet::Backends::CPU>(config);
             return cpu;
             break;
         }
@@ -42,4 +42,4 @@ BackendFactory::create(BackendType backend_type, const BackendConfig& config) {
     return nullptr;
 }
 
-}  // namespace CUDANet
+}  // namespace ZetaNet

@@ -1,4 +1,4 @@
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 
@@ -7,67 +7,67 @@ class ModelTest : public ::testing::TestWithParam<BackendParams> {};
 TEST_P(ModelTest, LoadsWeights) {
     auto bp = GetParam();
 
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
 
     std::string weights_path = FIXTURE_PATH + "/model/model.safetensors";
 
-    CUDANet::Model model{
-        CUDANet::Shape{1, 28, 28},
-        CUDANet::Shape{10}
+    ZetaNet::Model model{
+        ZetaNet::Shape{1, 28, 28},
+        ZetaNet::Shape{10}
     };
 
-    CUDANet::Layers::Conv2d conv1{
-        CUDANet::Shape{1, 28, 28},
-        CUDANet::Shape{8, 3, 3},
-        CUDANet::Shape{1, 1},
-        CUDANet::Shape{1, 1},
+    ZetaNet::Layers::Conv2d conv1{
+        ZetaNet::Shape{1, 28, 28},
+        ZetaNet::Shape{8, 3, 3},
+        ZetaNet::Shape{1, 1},
+        ZetaNet::Shape{1, 1},
         backend.get()
     };
-    CUDANet::Layers::BatchNorm2d bn1{
-        CUDANet::Shape{8, 28, 28},
+    ZetaNet::Layers::BatchNorm2d bn1{
+        ZetaNet::Shape{8, 28, 28},
         1e-5f,
         backend.get()
     };
-    CUDANet::Layers::Activation relu1{
-        CUDANet::Layers::RELU,
-        CUDANet::Shape{8 * 28 * 28},
+    ZetaNet::Layers::Activation relu1{
+        ZetaNet::Layers::RELU,
+        ZetaNet::Shape{8 * 28 * 28},
         backend.get()
     };
 
-    CUDANet::Layers::Conv2d conv2{
-        CUDANet::Shape{8, 28, 28},
-        CUDANet::Shape{16, 3, 3},
-        CUDANet::Shape{2, 2},
-        CUDANet::Shape{1, 1},
+    ZetaNet::Layers::Conv2d conv2{
+        ZetaNet::Shape{8, 28, 28},
+        ZetaNet::Shape{16, 3, 3},
+        ZetaNet::Shape{2, 2},
+        ZetaNet::Shape{1, 1},
         backend.get()
     };
-    CUDANet::Layers::BatchNorm2d bn2{
-        CUDANet::Shape{16, 14, 14},
+    ZetaNet::Layers::BatchNorm2d bn2{
+        ZetaNet::Shape{16, 14, 14},
         1e-5f,
         backend.get()
     };
-    CUDANet::Layers::Activation relu2{
-        CUDANet::Layers::RELU,
-        CUDANet::Shape{16 * 14 * 14},
+    ZetaNet::Layers::Activation relu2{
+        ZetaNet::Layers::RELU,
+        ZetaNet::Shape{16 * 14 * 14},
         backend.get()
     };
 
-    CUDANet::Layers::Dense fc1{
-        CUDANet::Shape{16 * 14 * 14},
-        CUDANet::Shape{128},
+    ZetaNet::Layers::Dense fc1{
+        ZetaNet::Shape{16 * 14 * 14},
+        ZetaNet::Shape{128},
         backend.get()
     };
-    CUDANet::Layers::Activation relu3{
-        CUDANet::Layers::RELU,
-        CUDANet::Shape{128},
+    ZetaNet::Layers::Activation relu3{
+        ZetaNet::Layers::RELU,
+        ZetaNet::Shape{128},
         backend.get()
     };
-    CUDANet::Layers::Dense fc2{
-        CUDANet::Shape{128},
-        CUDANet::Shape{10},
+    ZetaNet::Layers::Dense fc2{
+        ZetaNet::Shape{128},
+        ZetaNet::Shape{10},
         backend.get()
     };
 

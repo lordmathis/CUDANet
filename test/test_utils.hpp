@@ -10,7 +10,7 @@
 #include <type_traits>
 #include <vector>
 
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 
 #ifdef USE_CUDA
@@ -24,8 +24,8 @@
 const std::string FIXTURE_PATH = "fixtures";
 
 struct BackendParams {
-    CUDANet::BackendType type;
-    CUDANet::BackendConfig config;
+    ZetaNet::BackendType type;
+    ZetaNet::BackendConfig config;
     std::string name;
 };
 
@@ -34,15 +34,15 @@ inline std::vector<BackendParams> get_available_backends() {
 
 #ifdef USE_CUDA
     backends.push_back({
-        CUDANet::BackendType::CUDA_BACKEND,
-        CUDANet::BackendConfig(),
+        ZetaNet::BackendType::CUDA_BACKEND,
+        ZetaNet::BackendConfig(),
         "CUDA"
     });
 #endif
 
     backends.push_back({
-        CUDANet::BackendType::CPU_BACKEND,
-        CUDANet::BackendConfig(),
+        ZetaNet::BackendType::CPU_BACKEND,
+        ZetaNet::BackendConfig(),
         "CPU"
     });
 
@@ -88,30 +88,30 @@ std::vector<T> load_binary(const std::string& path) {
     return data;
 }
 
-inline CUDANet::DType parse_dtype(const std::vector<std::string>& row) {
-    if (row[0] == "float32") return CUDANet::DType::FLOAT32;
+inline ZetaNet::DType parse_dtype(const std::vector<std::string>& row) {
+    if (row[0] == "float32") return ZetaNet::DType::FLOAT32;
     throw std::runtime_error("Unknown dtype: " + row[0]);
 }
 
 template <typename T>
-inline CUDANet::Tensor create_tensor(
-    const CUDANet::Shape& shape,
-    CUDANet::DType        dtype,
-    CUDANet::Backend*     backend,
+inline ZetaNet::Tensor create_tensor(
+    const ZetaNet::Shape& shape,
+    ZetaNet::DType        dtype,
+    ZetaNet::Backend*     backend,
     const std::vector<T>& data
 ) {
-    auto tensor = CUDANet::Tensor(shape, dtype, backend);
+    auto tensor = ZetaNet::Tensor(shape, dtype, backend);
     tensor.set_data(static_cast<void*>(const_cast<T*>(data.data())));
     return tensor;
 }
 
 template <typename T>
-inline CUDANet::Tensor create_output_tensor(
-    const CUDANet::Shape& shape,
-    CUDANet::DType        dtype,
-    CUDANet::Backend*     backend
+inline ZetaNet::Tensor create_output_tensor(
+    const ZetaNet::Shape& shape,
+    ZetaNet::DType        dtype,
+    ZetaNet::Backend*     backend
 ) {
-    auto tensor = CUDANet::Tensor(shape, dtype, backend);
+    auto tensor = ZetaNet::Tensor(shape, dtype, backend);
     tensor.zero();
     return tensor;
 }
@@ -154,7 +154,7 @@ inline void assert_elements_near(
 }
 
 template <typename T>
-inline void verify_output(CUDANet::Tensor& output, CUDANet::Tensor& expected) {
+inline void verify_output(ZetaNet::Tensor& output, ZetaNet::Tensor& expected) {
 #ifdef USE_CUDA
     cudaDeviceSynchronize();
 #endif

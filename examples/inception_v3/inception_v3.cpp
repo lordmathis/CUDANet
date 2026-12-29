@@ -1,4 +1,4 @@
-#include <cudanet.hpp>
+#include <zetanet.hpp>
 
 #include <iostream>
 #include <string>
@@ -16,11 +16,11 @@ int main(int argc, const char *const argv[]) {
     std::string model_weights_path = argv[1];
     std::string image_path         = argv[2];
 
-    const CUDANet::Shape input_shape{3, 299, 299};
+    const ZetaNet::Shape input_shape{3, 299, 299};
     const int            num_classes = 1000;
 
-    auto backend = CUDANet::BackendFactory::create(
-        CUDANet::BackendType::CPU_BACKEND, CUDANet::BackendConfig()
+    auto backend = ZetaNet::BackendFactory::create(
+        ZetaNet::BackendType::CPU_BACKEND, ZetaNet::BackendConfig()
     );
 
     InceptionV3 net{input_shape, num_classes, backend.get()};
@@ -30,10 +30,10 @@ int main(int argc, const char *const argv[]) {
     std::vector<float> image_data =
         read_and_normalize_image(image_path, 299, input_shape[1]);
 
-    CUDANet::Tensor input{input_shape, backend.get()};
+    ZetaNet::Tensor input{input_shape, backend.get()};
     input.set_data(image_data.data());
 
-    CUDANet::Tensor& output = net.predict(input);
+    ZetaNet::Tensor& output = net.predict(input);
     std::vector<float> output_data = output.to_host<float>();
 
     int max_index = 0;
@@ -43,7 +43,7 @@ int main(int argc, const char *const argv[]) {
         }
     }
 
-    std::string class_label = CUDANet::Utils::IMAGENET_CLASS_MAP.at(max_index);
+    std::string class_label = ZetaNet::Utils::IMAGENET_CLASS_MAP.at(max_index);
 
     std::cout << "Prediction: " << max_index << " " << class_label << std::endl;
     return 0;

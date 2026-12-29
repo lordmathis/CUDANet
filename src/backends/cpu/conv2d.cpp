@@ -1,18 +1,18 @@
 #include "backend/cpu/cpu.hpp"
 #include "tensor.hpp"
 
-using namespace CUDANet::Backends;
+using namespace ZetaNet::Backends;
 
-CUDANet::Tensor& CPU::conv2d(
-    const CUDANet::Tensor& weights,
-    const CUDANet::Tensor& biases,
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    const CUDANet::Shape   in_shape,
-    const CUDANet::Shape   padding_shape,
-    const CUDANet::Shape   kernel_shape,
-    const CUDANet::Shape   stride_shape,
-    const CUDANet::Shape   out_shape
+ZetaNet::Tensor& CPU::conv2d(
+    const ZetaNet::Tensor& weights,
+    const ZetaNet::Tensor& biases,
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    const ZetaNet::Shape   in_shape,
+    const ZetaNet::Shape   padding_shape,
+    const ZetaNet::Shape   kernel_shape,
+    const ZetaNet::Shape   stride_shape,
+    const ZetaNet::Shape   out_shape
 ) {
     switch (input.get_dtype()) {
         case DType::FLOAT32:
@@ -28,29 +28,29 @@ CUDANet::Tensor& CPU::conv2d(
     }
 }
 
-template CUDANet::Tensor& CPU::conv2d_impl<float>(
-    const CUDANet::Tensor& weights,
-    const CUDANet::Tensor& biases,
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    const CUDANet::Shape   in_shape,
-    const CUDANet::Shape   padding_shape,
-    const CUDANet::Shape   kernel_shape,
-    const CUDANet::Shape   stride_shape,
-    const CUDANet::Shape   out_shape
+template ZetaNet::Tensor& CPU::conv2d_impl<float>(
+    const ZetaNet::Tensor& weights,
+    const ZetaNet::Tensor& biases,
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    const ZetaNet::Shape   in_shape,
+    const ZetaNet::Shape   padding_shape,
+    const ZetaNet::Shape   kernel_shape,
+    const ZetaNet::Shape   stride_shape,
+    const ZetaNet::Shape   out_shape
 );
 
 template <typename T>
-CUDANet::Tensor& CPU::conv2d_impl(
-    const CUDANet::Tensor& weights,
-    const CUDANet::Tensor& biases,
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    const CUDANet::Shape   in_shape,
-    const CUDANet::Shape   padding_shape,
-    const CUDANet::Shape   kernel_shape,
-    const CUDANet::Shape   stride_shape,
-    const CUDANet::Shape   out_shape
+ZetaNet::Tensor& CPU::conv2d_impl(
+    const ZetaNet::Tensor& weights,
+    const ZetaNet::Tensor& biases,
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    const ZetaNet::Shape   in_shape,
+    const ZetaNet::Shape   padding_shape,
+    const ZetaNet::Shape   kernel_shape,
+    const ZetaNet::Shape   stride_shape,
+    const ZetaNet::Shape   out_shape
 ) {
     T* d_weights = static_cast<T*>(weights.device_ptr());
     T* d_biases = static_cast<T*>(biases.device_ptr());

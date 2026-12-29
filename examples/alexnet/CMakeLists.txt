@@ -11,10 +11,10 @@ endif()
 
 add_executable(alexnet alexnet.cpp)
 
-find_library(CUDANet_LIBRARY NAMES CUDANet HINTS ${CMAKE_CURRENT_SOURCE_DIR}/../../build)
+find_library(ZetaNet_LIBRARY NAMES ZetaNet HINTS ${CMAKE_CURRENT_SOURCE_DIR}/../../build)
 find_package(OpenCV REQUIRED COMPONENTS core imgcodecs imgproc)
 
-set (CUDANet_INCLUDE_DIRS
+set (ZetaNet_INCLUDE_DIRS
     ${CMAKE_CURRENT_SOURCE_DIR}/../../include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../include/utils
     ${CMAKE_CURRENT_SOURCE_DIR}/../../include/kernels
@@ -23,9 +23,9 @@ set (CUDANet_INCLUDE_DIRS
 )
 
 target_include_directories(
-    alexnet PRIVATE ${OpenCV_INCLUDE_DIRS} ${CUDANet_INCLUDE_DIRS})
+    alexnet PRIVATE ${OpenCV_INCLUDE_DIRS} ${ZetaNet_INCLUDE_DIRS})
 
-target_link_libraries(alexnet PRIVATE ${CUDANet_LIBRARY} ${OpenCV_LIBS})
+target_link_libraries(alexnet PRIVATE ${ZetaNet_LIBRARY} ${OpenCV_LIBS})
 
 if(CUDAToolkit_FOUND)
     target_link_libraries(alexnet PRIVATE CUDA::cudart)

@@ -3,7 +3,7 @@
 #include <cuda_runtime.h>
 #include "layer.hpp"
 
-namespace CUDANet::Kernels {
+namespace ZetaNet::Kernels {
 
 template <typename T>
 __global__ void max_pool(
@@ -27,4 +27,4 @@ __global__ void avg_pool(
     const Shape padding_shape
 );
 
-}  // namespace CUDANet::Kernels
+}  // namespace ZetaNet::Kernels

@@ -1,6 +1,6 @@
 #include "backend/cuda/kernels/activation_functions.cuh"
 
-using namespace CUDANet;
+using namespace ZetaNet;
 
 template 
 __global__ void Kernels::sigmoid<float>(

@@ -1,6 +1,6 @@
 # Inception v3
 
-Inception v3 Inference on CUDANet
+Inception v3 Inference on ZetaNet
 
 ## Usage
 
@@ -11,13 +11,13 @@ python inception_v3.py
 ```
 
 Optionally run the prediction with pytorch on an image to compare against the
-CUDANet result:
+ZetaNet result:
 
 ```sh
 python inception_v3.py --image ../image.jpg
 ```
 
-2. Follow the instructions from repository root to build CUDANet library.
+2. Follow the instructions from repository root to build ZetaNet library.
 
 3. Build Inception v3 (requires [OpenCV](https://opencv.org/) for image loading and normalization)
 

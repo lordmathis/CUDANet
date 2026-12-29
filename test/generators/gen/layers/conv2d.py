@@ -31,7 +31,7 @@ class Conv2dLayerGenerator(BaseGenerator):
             for dtype in self.dtypes:
                 torch_dtype = to_torch_dtype(dtype)
 
-                # PyTorch uses (N, C, H, W), CUDANet kernel consumes
+                # PyTorch uses (N, C, H, W), ZetaNet kernel consumes
                 # input (C, H, W), weights (F, C, kH, kW) and
                 # output (F, oH, oW)
                 input = torch.randn(1, i_c, size, size, dtype=torch_dtype)

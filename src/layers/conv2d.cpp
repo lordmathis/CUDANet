@@ -5,24 +5,24 @@
 #include "layer.hpp"
 #include "tensor.hpp"
 
-using namespace CUDANet::Layers;
+using namespace ZetaNet::Layers;
 
 Conv2d::Conv2d(
-    CUDANet::Shape    input_shape,
-    CUDANet::Shape    kernel_shape,
-    CUDANet::Shape    stride_shape,
-    CUDANet::Shape    padding_shape,
-    CUDANet::Backend* backend
+    ZetaNet::Shape    input_shape,
+    ZetaNet::Shape    kernel_shape,
+    ZetaNet::Shape    stride_shape,
+    ZetaNet::Shape    padding_shape,
+    ZetaNet::Backend* backend
 )
     : Conv2d(input_shape, kernel_shape, stride_shape, padding_shape, backend->get_default_dtype(), backend) {}
 
 Conv2d::Conv2d(
-    CUDANet::Shape    input_shape,
-    CUDANet::Shape    kernel_shape,
-    CUDANet::Shape    stride_shape,
-    CUDANet::Shape    padding_shape,
-    CUDANet::DType    dtype,
-    CUDANet::Backend* backend
+    ZetaNet::Shape    input_shape,
+    ZetaNet::Shape    kernel_shape,
+    ZetaNet::Shape    stride_shape,
+    ZetaNet::Shape    padding_shape,
+    ZetaNet::DType    dtype,
+    ZetaNet::Backend* backend
 )
     : in_shape(input_shape),
       kernel_shape(kernel_shape),
@@ -57,18 +57,18 @@ Conv2d::Conv2d(
             1
     };
 
-    output = CUDANet::Tensor(
+    output = ZetaNet::Tensor(
         Shape{out_shape[0], out_shape[1], out_shape[2]},
         dtype, backend
     );
 
-    weights = CUDANet::Tensor(
+    weights = ZetaNet::Tensor(
         Shape{
             kernel_shape[0], in_shape[0], kernel_shape[1], kernel_shape[2]
         },
         dtype, backend
     );
-    biases = CUDANet::Tensor(
+    biases = ZetaNet::Tensor(
         Shape{kernel_shape[0]}, dtype, backend
     );
 
@@ -78,7 +78,7 @@ Conv2d::Conv2d(
 
 Conv2d::~Conv2d() {}
 
-CUDANet::Tensor& Conv2d::forward(CUDANet::Tensor& input) {
+ZetaNet::Tensor& Conv2d::forward(ZetaNet::Tensor& input) {
     output.zero();
     backend->conv2d(
         weights, biases, input, output, in_shape, padding_shape, kernel_shape,
@@ -87,11 +87,11 @@ CUDANet::Tensor& Conv2d::forward(CUDANet::Tensor& input) {
     return output;
 }
 
-CUDANet::Shape Conv2d::input_shape() {
+ZetaNet::Shape Conv2d::input_shape() {
     return in_shape;
 }
 
-CUDANet::Shape Conv2d::output_shape() {
+ZetaNet::Shape Conv2d::output_shape() {
     return out_shape;
 }
 
@@ -119,10 +119,10 @@ size_t Conv2d::get_biases_size() {
     return biases.size();
 }
 
-CUDANet::DType Conv2d::get_dtype() {
+ZetaNet::DType Conv2d::get_dtype() {
     return dtype;
 }
 
-CUDANet::Shape Conv2d::get_padding_shape() {
+ZetaNet::Shape Conv2d::get_padding_shape() {
     return padding_shape;
 }

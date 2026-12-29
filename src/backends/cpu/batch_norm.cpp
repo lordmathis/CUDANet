@@ -3,17 +3,17 @@
 #include "backend/cpu/cpu.hpp"
 #include "tensor.hpp"
 
-using namespace CUDANet::Backends;
+using namespace ZetaNet::Backends;
 
-CUDANet::Tensor& CPU::batch_norm(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Tensor&       weights,
-    CUDANet::Tensor&       biases,
-    CUDANet::Tensor&       running_mean,
-    CUDANet::Tensor&       running_var,
-    CUDANet::Tensor&       epsilon
+ZetaNet::Tensor& CPU::batch_norm(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Tensor&       weights,
+    ZetaNet::Tensor&       biases,
+    ZetaNet::Tensor&       running_mean,
+    ZetaNet::Tensor&       running_var,
+    ZetaNet::Tensor&       epsilon
 ) {
     switch (input.get_dtype()) {
         case DType::FLOAT32:
@@ -29,27 +29,27 @@ CUDANet::Tensor& CPU::batch_norm(
     }
 }
 
-template CUDANet::Tensor& CPU::batch_norm_impl<float>(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Tensor&       weights,
-    CUDANet::Tensor&       biases,
-    CUDANet::Tensor&       running_mean,
-    CUDANet::Tensor&       running_var,
-    CUDANet::Tensor&       epsilon
+template ZetaNet::Tensor& CPU::batch_norm_impl<float>(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Tensor&       weights,
+    ZetaNet::Tensor&       biases,
+    ZetaNet::Tensor&       running_mean,
+    ZetaNet::Tensor&       running_var,
+    ZetaNet::Tensor&       epsilon
 );
 
 template <typename T>
-CUDANet::Tensor& CPU::batch_norm_impl(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Tensor&       weights,
-    CUDANet::Tensor&       biases,
-    CUDANet::Tensor&       running_mean,
-    CUDANet::Tensor&       running_var,
-    CUDANet::Tensor&       epsilon
+ZetaNet::Tensor& CPU::batch_norm_impl(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Tensor&       weights,
+    ZetaNet::Tensor&       biases,
+    ZetaNet::Tensor&       running_mean,
+    ZetaNet::Tensor&       running_var,
+    ZetaNet::Tensor&       epsilon
 ) {
     T* d_input = static_cast<T*>(input.device_ptr());
     T* d_output = static_cast<T*>(output.device_ptr());

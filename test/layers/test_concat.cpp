@@ -1,4 +1,4 @@
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 
@@ -7,44 +7,44 @@ class TestConcatLayer : public ::testing::TestWithParam<BackendParams> {};
 TEST_P(TestConcatLayer, HandlesCorrectShape) {
     auto bp = GetParam();
 
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
 
-    auto in_shape_a = CUDANet::Shape{3, 128, 128};
-    auto in_shape_b = CUDANet::Shape{64, 128, 128};
+    auto in_shape_a = ZetaNet::Shape{3, 128, 128};
+    auto in_shape_b = ZetaNet::Shape{64, 128, 128};
 
     auto concat =
-        CUDANet::Layers::Concat{in_shape_a, in_shape_b, backend.get()};
+        ZetaNet::Layers::Concat{in_shape_a, in_shape_b, backend.get()};
 
-    auto expected_shape = CUDANet::Shape{67, 128, 128};
+    auto expected_shape = ZetaNet::Shape{67, 128, 128};
     EXPECT_EQ(concat.output_shape(), expected_shape);
 }
 
 TEST_P(TestConcatLayer, ThrowsExceptionsForIncorrectShapes) {
     auto bp = GetParam();
 
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
 
     EXPECT_THROW(
-        (CUDANet::Layers::Concat{
-            CUDANet::Shape{3, 1, 128},
-            CUDANet::Shape{3, 2, 128},
+        (ZetaNet::Layers::Concat{
+            ZetaNet::Shape{3, 1, 128},
+            ZetaNet::Shape{3, 2, 128},
             backend.get()
         }),
-        CUDANet::InvalidShapeException
+        ZetaNet::InvalidShapeException
     );
     EXPECT_THROW(
-        (CUDANet::Layers::Concat{
-            CUDANet::Shape{3, 128, 1},
-            CUDANet::Shape{3, 128, 2},
+        (ZetaNet::Layers::Concat{
+            ZetaNet::Shape{3, 128, 1},
+            ZetaNet::Shape{3, 128, 2},
             backend.get()
         }),
-        CUDANet::InvalidShapeException
+        ZetaNet::InvalidShapeException
     );
 }
 
@@ -55,7 +55,7 @@ INSTANTIATE_TEST_SUITE_P(
 );
 
 struct ConcatParams {
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
     size_t         channels_a;
     size_t         channels_b;
     size_t         height;
@@ -90,7 +90,7 @@ class ConcatForwardTest
 
 template <typename T>
 void run_concat_forward_test(const ConcatParams params, const BackendParams bp) {
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
@@ -100,13 +100,13 @@ void run_concat_forward_test(const ConcatParams params, const BackendParams bp) 
 
     auto expected_data = load_binary<T>(params.expected_path);
 
-    auto shape_a = CUDANet::Shape{
+    auto shape_a = ZetaNet::Shape{
         params.channels_a, params.height, params.width
     };
-    auto shape_b = CUDANet::Shape{
+    auto shape_b = ZetaNet::Shape{
         params.channels_b, params.height, params.width
     };
-    auto out_shape = CUDANet::Shape{
+    auto out_shape = ZetaNet::Shape{
         params.channels_a + params.channels_b, params.height, params.width
     };
 
@@ -120,7 +120,7 @@ void run_concat_forward_test(const ConcatParams params, const BackendParams bp) 
         out_shape, params.dtype, backend.get(), expected_data
     );
 
-    auto concat = CUDANet::Layers::Concat(shape_a, shape_b, backend.get());
+    auto concat = ZetaNet::Layers::Concat(shape_a, shape_b, backend.get());
     auto& output = concat.forward(input_a, input_b);
 
     verify_output<T>(output, expected);
@@ -130,7 +130,7 @@ template void run_concat_forward_test<float>(const ConcatParams params, const Ba
 
 TEST_P(ConcatForwardTest, LayerForward) {
     auto [param, bp] = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         try {
             run_concat_forward_test<float>(param, bp);
         } catch (const NotImplemented&) {

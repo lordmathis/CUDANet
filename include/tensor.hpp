@@ -5,7 +5,7 @@
 #include "backend.hpp"
 #include "shape.hpp"
 
-namespace CUDANet {
+namespace ZetaNet {
 
 enum class DType {
     FLOAT32,
@@ -33,8 +33,8 @@ class Backend;
 class Tensor {
   public:
     Tensor() = default;
-    Tensor(Shape shape, CUDANet::Backend* backend);
-    Tensor(Shape shape, DType dtype, CUDANet::Backend* backend);
+    Tensor(Shape shape, ZetaNet::Backend* backend);
+    Tensor(Shape shape, DType dtype, ZetaNet::Backend* backend);
 
     Tensor(Tensor&& other) noexcept;
     Tensor& operator=(Tensor&& other) noexcept;
@@ -73,8 +73,8 @@ class Tensor {
     size_t total_elms = 0;
     size_t total_size = 0;
 
-    CUDANet::Backend* backend = nullptr;
+    ZetaNet::Backend* backend = nullptr;
     void*             d_ptr   = nullptr;
 };
 
-}  // namespace CUDANet
+}  // namespace ZetaNet

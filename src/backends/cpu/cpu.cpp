@@ -3,7 +3,7 @@
 #include "backend/cpu/cpu.hpp"
 #include "tensor.hpp"
 
-using namespace CUDANet::Backends;
+using namespace ZetaNet::Backends;
 
 
 CPU::CPU(const BackendConfig& config) {
@@ -24,7 +24,7 @@ void CPU::set_default_dtype(DType dtype) {
     default_dtype = dtype;
 }
 
-CUDANet::DType CPU::get_default_dtype() const {
+ZetaNet::DType CPU::get_default_dtype() const {
     if (default_dtype) {
         return default_dtype.value();
     }

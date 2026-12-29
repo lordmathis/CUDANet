@@ -2,13 +2,13 @@
 
 #include "module.hpp"
 
-using namespace CUDANet;
+using namespace ZetaNet;
 
-CUDANet::Shape Module::input_shape() {
+ZetaNet::Shape Module::input_shape() {
     return in_shape;
 }
 
-CUDANet::Shape Module::output_shape() {
+ZetaNet::Shape Module::output_shape() {
     return out_shape;
 }
 

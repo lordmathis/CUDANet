@@ -8,7 +8,7 @@
 #include "backend.hpp"
 #include "layer.hpp"
 
-namespace CUDANet::Layers {
+namespace ZetaNet::Layers {
 
 /**
  * @brief Activation functions
@@ -51,21 +51,21 @@ inline ActivationType str2at(const std::string& activation_type) {
  * @brief Utility class that performs activation
  * 
  */
-class Activation : public CUDANet::Layer {
+class Activation : public ZetaNet::Layer {
   public:
 
     Activation() = default;
 
-    Activation(ActivationType activation, const CUDANet::Shape &shape, CUDANet::Backend* backend);
-    Activation(ActivationType activation, const CUDANet::Shape &shape, CUDANet::DType dtype, CUDANet::Backend* backend);
+    Activation(ActivationType activation, const ZetaNet::Shape &shape, ZetaNet::Backend* backend);
+    Activation(ActivationType activation, const ZetaNet::Shape &shape, ZetaNet::DType dtype, ZetaNet::Backend* backend);
 
     ~Activation() = default;
 
-    CUDANet::Tensor& forward(CUDANet::Tensor &input) override;
+    ZetaNet::Tensor& forward(ZetaNet::Tensor &input) override;
     
-    CUDANet::Shape input_shape() override;
+    ZetaNet::Shape input_shape() override;
 
-    CUDANet::Shape output_shape() override;
+    ZetaNet::Shape output_shape() override;
 
     size_t input_size() override;
 
@@ -79,16 +79,16 @@ class Activation : public CUDANet::Layer {
 
     size_t get_biases_size() override;
 
-    CUDANet::DType get_dtype() override;
+    ZetaNet::DType get_dtype() override;
 
 
   private:
-    CUDANet::Backend* backend;
+    ZetaNet::Backend* backend;
     ActivationType activation_type;
-    CUDANet::Shape shape;
+    ZetaNet::Shape shape;
 
-    CUDANet::Tensor softmax_sum;
-    CUDANet::Tensor tensor_max;
+    ZetaNet::Tensor softmax_sum;
+    ZetaNet::Tensor tensor_max;
 };
 
-}  // namespace CUDANet::Layers
+}  // namespace ZetaNet::Layers

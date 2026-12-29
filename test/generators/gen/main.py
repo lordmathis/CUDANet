@@ -33,7 +33,7 @@ def clean(fixtures_path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="CUDANet test fixture generator")
+        description="ZetaNet test fixture generator")
     parser.add_argument("--clean",
                         action="store_true",
                         help="Remove fixtures directory and exit")

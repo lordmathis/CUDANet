@@ -1,4 +1,4 @@
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 
@@ -16,9 +16,9 @@ TEST_P(SafetensorsErrorTest, RejectsInvalidFile) {
     auto model_path = sp.model_path;
 
     try {
-        CUDANet::safetensors::load_safetensors(model_path);
+        ZetaNet::safetensors::load_safetensors(model_path);
         FAIL() << "expected SafetensorsException";
-    } catch (CUDANet::safetensors::SafetensorsException &e) {
+    } catch (ZetaNet::safetensors::SafetensorsException &e) {
         EXPECT_NE(std::string(e.what()).find(sp.exception), std::string::npos);
     }
 }
@@ -58,7 +58,7 @@ TEST(SafetensorsHealthyTest, ParsesValidFile) {
     auto model_path = FIXTURE_PATH + "/safetensors/healthy.safetensors";
 
     try {
-        std::unordered_map<std::string, CUDANet::safetensors::TensorData> model = CUDANet::safetensors::load_safetensors(model_path);
+        std::unordered_map<std::string, ZetaNet::safetensors::TensorData> model = ZetaNet::safetensors::load_safetensors(model_path);
 
         std::unordered_map<std::string, std::vector<size_t>> expected = {
             {"0.weight", {8, 3, 3, 3}},
@@ -75,12 +75,12 @@ TEST(SafetensorsHealthyTest, ParsesValidFile) {
             EXPECT_TRUE(model.contains(key));
 
             auto parsed_shape = model[key].shape;
-            auto expectet_shape = CUDANet::Shape{value};
+            auto expectet_shape = ZetaNet::Shape{value};
 
             EXPECT_EQ(parsed_shape, expectet_shape);
         }
 
-    } catch (CUDANet::safetensors::SafetensorsException &e) {
+    } catch (ZetaNet::safetensors::SafetensorsException &e) {
         FAIL() << "Expected no exceptions thrown";
     }
 }

@@ -1,4 +1,4 @@
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 
@@ -7,28 +7,28 @@ class TestAvgPool2dLayer : public ::testing::TestWithParam<BackendParams> {};
 TEST_P(TestAvgPool2dLayer, HandlesCorrectShape) {
     auto bp = GetParam();
 
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
 
-    auto input_shape   = CUDANet::Shape{3, 128, 128};
-    auto pool_shape    = CUDANet::Shape{2, 2};
-    auto stride_shape  = CUDANet::Shape{2, 2};
-    auto padding_shape = CUDANet::Shape{0, 0};
+    auto input_shape   = ZetaNet::Shape{3, 128, 128};
+    auto pool_shape    = ZetaNet::Shape{2, 2};
+    auto stride_shape  = ZetaNet::Shape{2, 2};
+    auto padding_shape = ZetaNet::Shape{0, 0};
 
-    auto avg_pool = CUDANet::Layers::AvgPool2d{
+    auto avg_pool = ZetaNet::Layers::AvgPool2d{
         input_shape, pool_shape, stride_shape, padding_shape,
         backend.get()
     };
 
     EXPECT_EQ(avg_pool.input_shape(), input_shape);
 
-    auto expected_output_shape = CUDANet::Shape{3, 64, 64};
+    auto expected_output_shape = ZetaNet::Shape{3, 64, 64};
     EXPECT_EQ(avg_pool.output_shape(), expected_output_shape);
 
     auto dtype      = backend.get()->get_default_dtype();
-    auto dtype_size = CUDANet::dtype_size(dtype);
+    auto dtype_size = ZetaNet::dtype_size(dtype);
 
     EXPECT_EQ(avg_pool.input_size(), dtype_size * 128 * 128 * 3);
     EXPECT_EQ(avg_pool.output_size(), dtype_size * 64 * 64 * 3);
@@ -40,59 +40,59 @@ TEST_P(TestAvgPool2dLayer, HandlesCorrectShape) {
 TEST_P(TestAvgPool2dLayer, ThrowsExceptionsForIncorrectShapes) {
     auto bp = GetParam();
 
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
 
-    auto pool_shape    = CUDANet::Shape{2, 2};
-    auto stride_shape  = CUDANet::Shape{2, 2};
-    auto padding_shape = CUDANet::Shape{0, 0};
+    auto pool_shape    = ZetaNet::Shape{2, 2};
+    auto stride_shape  = ZetaNet::Shape{2, 2};
+    auto padding_shape = ZetaNet::Shape{0, 0};
 
     EXPECT_THROW(
-        (CUDANet::Layers::AvgPool2d{
-            CUDANet::Shape{8, 8},
+        (ZetaNet::Layers::AvgPool2d{
+            ZetaNet::Shape{8, 8},
             pool_shape,
             stride_shape,
             padding_shape,
             backend.get()
         }),
-        CUDANet::InvalidShapeException
+        ZetaNet::InvalidShapeException
     );
 
-    auto input_shape = CUDANet::Shape{3, 8, 8};
+    auto input_shape = ZetaNet::Shape{3, 8, 8};
 
     EXPECT_THROW(
-        (CUDANet::Layers::AvgPool2d{
+        (ZetaNet::Layers::AvgPool2d{
             input_shape,
-            CUDANet::Shape{2, 2, 2},
+            ZetaNet::Shape{2, 2, 2},
             stride_shape,
             padding_shape,
             backend.get()
         }),
-        CUDANet::InvalidShapeException
+        ZetaNet::InvalidShapeException
     );
 
     EXPECT_THROW(
-        (CUDANet::Layers::AvgPool2d{
+        (ZetaNet::Layers::AvgPool2d{
             input_shape,
             pool_shape,
-            CUDANet::Shape{2, 2, 2},
+            ZetaNet::Shape{2, 2, 2},
             padding_shape,
             backend.get()
         }),
-        CUDANet::InvalidShapeException
+        ZetaNet::InvalidShapeException
     );
 
     EXPECT_THROW(
-        (CUDANet::Layers::AvgPool2d{
+        (ZetaNet::Layers::AvgPool2d{
             input_shape,
             pool_shape,
             stride_shape,
-            CUDANet::Shape{0},
+            ZetaNet::Shape{0},
             backend.get()
         }),
-        CUDANet::InvalidShapeException
+        ZetaNet::InvalidShapeException
     );
 }
 
@@ -103,7 +103,7 @@ INSTANTIATE_TEST_SUITE_P(
 );
 
 struct AvgPool2dParams {
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
     size_t         input_0;
     size_t         input_1;
     size_t         input_2;
@@ -153,7 +153,7 @@ class AvgPool2dForwardTest
 
 template <typename T>
 void run_avg_pool_forward_test(const AvgPool2dParams params, const BackendParams bp) {
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
@@ -161,12 +161,12 @@ void run_avg_pool_forward_test(const AvgPool2dParams params, const BackendParams
     auto input_data = load_binary<T>(params.input_path);
     auto expected_data = load_binary<T>(params.expected_path);
 
-    auto input_shape = CUDANet::Shape{params.input_0, params.input_1, params.input_2};
-    auto pool_shape = CUDANet::Shape{params.pool_0, params.pool_1};
-    auto stride_shape = CUDANet::Shape{params.stride_0, params.stride_1};
-    auto padding_shape = CUDANet::Shape{params.padding_0, params.padding_1};
+    auto input_shape = ZetaNet::Shape{params.input_0, params.input_1, params.input_2};
+    auto pool_shape = ZetaNet::Shape{params.pool_0, params.pool_1};
+    auto stride_shape = ZetaNet::Shape{params.stride_0, params.stride_1};
+    auto padding_shape = ZetaNet::Shape{params.padding_0, params.padding_1};
 
-    auto avg_pool = CUDANet::Layers::AvgPool2d{
+    auto avg_pool = ZetaNet::Layers::AvgPool2d{
         input_shape, pool_shape, stride_shape, padding_shape, backend.get()
     };
 
@@ -190,7 +190,7 @@ template void run_avg_pool_forward_test<float>(const AvgPool2dParams params, con
 
 TEST_P(AvgPool2dForwardTest, LayerForward) {
     auto [param, bp] = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         try {
             run_avg_pool_forward_test<float>(param, bp);
         } catch (const NotImplemented&) {
@@ -218,17 +218,17 @@ class TestAdaptiveAvgPool2dLayer
 TEST_P(TestAdaptiveAvgPool2dLayer, ComputesPoolStridePaddingFromOutputShape) {
     auto bp = GetParam();
 
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
 
     struct Expected {
-        CUDANet::Shape input_shape;
-        CUDANet::Shape output_shape;
-        CUDANet::Shape pool;
-        CUDANet::Shape stride;
-        CUDANet::Shape padding;
+        ZetaNet::Shape input_shape;
+        ZetaNet::Shape output_shape;
+        ZetaNet::Shape pool;
+        ZetaNet::Shape stride;
+        ZetaNet::Shape padding;
     };
 
     std::vector<Expected> cases = {
@@ -238,7 +238,7 @@ TEST_P(TestAdaptiveAvgPool2dLayer, ComputesPoolStridePaddingFromOutputShape) {
     };
 
     for (const auto& case_ : cases) {
-        auto pool = CUDANet::Layers::AdaptiveAvgPool2d{
+        auto pool = ZetaNet::Layers::AdaptiveAvgPool2d{
             case_.input_shape, case_.output_shape, backend.get()
         };
 

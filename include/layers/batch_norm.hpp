@@ -2,20 +2,20 @@
 
 #include "layer.hpp"
 
-namespace CUDANet::Layers {
+namespace ZetaNet::Layers {
 
-class BatchNorm2d : public CUDANet::Layer {
+class BatchNorm2d : public ZetaNet::Layer {
   public:
-    BatchNorm2d(CUDANet::Shape input_shape, float epsilon, CUDANet::Backend *backend);
-    BatchNorm2d(CUDANet::Shape input_shape, float epsilon, CUDANet::DType dtype, CUDANet::Backend *backend);
+    BatchNorm2d(ZetaNet::Shape input_shape, float epsilon, ZetaNet::Backend *backend);
+    BatchNorm2d(ZetaNet::Shape input_shape, float epsilon, ZetaNet::DType dtype, ZetaNet::Backend *backend);
 
     ~BatchNorm2d();
 
-    CUDANet::Tensor& forward(CUDANet::Tensor& input) override;
+    ZetaNet::Tensor& forward(ZetaNet::Tensor& input) override;
 
-    CUDANet::Shape input_shape() override;
+    ZetaNet::Shape input_shape() override;
 
-    CUDANet::Shape output_shape() override;
+    ZetaNet::Shape output_shape() override;
 
     size_t input_size() override;
 
@@ -29,7 +29,7 @@ class BatchNorm2d : public CUDANet::Layer {
 
     size_t get_biases_size() override;
 
-    CUDANet::DType get_dtype() override;
+    ZetaNet::DType get_dtype() override;
 
     void set_running_mean(const void* input);
 
@@ -40,18 +40,18 @@ class BatchNorm2d : public CUDANet::Layer {
     size_t get_running_var_size();
 
   private:
-    CUDANet::Shape  in_shape;
-    CUDANet::Tensor epsilon;
+    ZetaNet::Shape  in_shape;
+    ZetaNet::Tensor epsilon;
 
-    CUDANet::Tensor running_mean;
-    CUDANet::Tensor running_var;
+    ZetaNet::Tensor running_mean;
+    ZetaNet::Tensor running_var;
 
-    CUDANet::Tensor weights;
-    CUDANet::Tensor biases;
+    ZetaNet::Tensor weights;
+    ZetaNet::Tensor biases;
 
-    CUDANet::Tensor output;
+    ZetaNet::Tensor output;
 
-    CUDANet::Backend *backend;
+    ZetaNet::Backend *backend;
 };
 
-}  // namespace CUDANet::Layers
+}  // namespace ZetaNet::Layers

@@ -3,25 +3,25 @@
 #include "backend.hpp"
 #include "layer.hpp"
 
-namespace CUDANet::Layers {
+namespace ZetaNet::Layers {
 
 /**
  * @brief Dense (fully connected) layer
  *
  */
-class Dense : public CUDANet::Layer {
+class Dense : public ZetaNet::Layer {
   public:
 
-    Dense(CUDANet::Shape input_shape, CUDANet::Shape output_shape, CUDANet::Backend *backend);
-    Dense(CUDANet::Shape input_shape, CUDANet::Shape output_shape, CUDANet::DType dtype, CUDANet::Backend *backend);
+    Dense(ZetaNet::Shape input_shape, ZetaNet::Shape output_shape, ZetaNet::Backend *backend);
+    Dense(ZetaNet::Shape input_shape, ZetaNet::Shape output_shape, ZetaNet::DType dtype, ZetaNet::Backend *backend);
 
     ~Dense();
 
-    CUDANet::Tensor& forward(CUDANet::Tensor &input) override;
+    ZetaNet::Tensor& forward(ZetaNet::Tensor &input) override;
 
-    CUDANet::Shape input_shape() override;
+    ZetaNet::Shape input_shape() override;
 
-    CUDANet::Shape output_shape() override;
+    ZetaNet::Shape output_shape() override;
 
     size_t input_size() override;
 
@@ -35,19 +35,19 @@ class Dense : public CUDANet::Layer {
 
     size_t get_biases_size() override;
 
-    CUDANet::DType get_dtype() override;
+    ZetaNet::DType get_dtype() override;
 
   private:
-    CUDANet::Backend *backend;
+    ZetaNet::Backend *backend;
 
-    CUDANet::Shape in_shape;
-    CUDANet::Shape out_shape;
+    ZetaNet::Shape in_shape;
+    ZetaNet::Shape out_shape;
 
-    CUDANet::Tensor weights;
-    CUDANet::Tensor biases;
+    ZetaNet::Tensor weights;
+    ZetaNet::Tensor biases;
 
-    CUDANet::Tensor output;
+    ZetaNet::Tensor output;
 };
 
-}  // namespace CUDANet::Layers
+}  // namespace ZetaNet::Layers
 

@@ -1,6 +1,6 @@
 # AlexNet
 
-AlexNet Inference on CUDANet
+AlexNet Inference on ZetaNet
 
 ## Usage
 
@@ -11,13 +11,13 @@ python alexnet.py
 ```
 
 Optionally run the prediction with pytorch on an image to compare against the
-CUDANet result:
+ZetaNet result:
 
 ```sh
 python alexnet.py --image ../image.jpg
 ```
 
-2. Follow the instructions from repository root to build CUDANet library.
+2. Follow the instructions from repository root to build ZetaNet library.
 
 3. Build AlexNet (requires [OpenCV](https://opencv.org/) for image loading and normalization)
 

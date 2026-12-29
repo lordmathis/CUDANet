@@ -1,4 +1,4 @@
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 
@@ -7,23 +7,23 @@ class TestConv2dLayer : public ::testing::TestWithParam<BackendParams> {};
 TEST_P(TestConv2dLayer, HandlesCorrectShape) {
     auto bp = GetParam();
 
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
 
-    auto input_shape   = CUDANet::Shape{3, 128, 128};
-    auto kernel_shape  = CUDANet::Shape{64, 5, 5};
-    auto stride_shape  = CUDANet::Shape{2, 2};
-    auto padding_shape = CUDANet::Shape{2, 2};
+    auto input_shape   = ZetaNet::Shape{3, 128, 128};
+    auto kernel_shape  = ZetaNet::Shape{64, 5, 5};
+    auto stride_shape  = ZetaNet::Shape{2, 2};
+    auto padding_shape = ZetaNet::Shape{2, 2};
 
-    auto conv2d = CUDANet::Layers::Conv2d{
+    auto conv2d = ZetaNet::Layers::Conv2d{
         input_shape, kernel_shape, stride_shape, padding_shape,
         backend.get()
     };
 
     auto dtype      = backend.get()->get_default_dtype();
-    auto dtype_size = CUDANet::dtype_size(dtype);
+    auto dtype_size = ZetaNet::dtype_size(dtype);
 
     EXPECT_EQ(
         conv2d.get_weights_size(), dtype_size * kernel_shape[0] *
@@ -52,59 +52,59 @@ TEST_P(TestConv2dLayer, HandlesCorrectShape) {
 TEST_P(TestConv2dLayer, ThrowsExceptionsForIncorrectShapes) {
     auto bp = GetParam();
 
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
 
-    auto kernel_shape  = CUDANet::Shape{16, 3, 3};
-    auto stride_shape  = CUDANet::Shape{1, 1};
-    auto padding_shape = CUDANet::Shape{0, 0};
+    auto kernel_shape  = ZetaNet::Shape{16, 3, 3};
+    auto stride_shape  = ZetaNet::Shape{1, 1};
+    auto padding_shape = ZetaNet::Shape{0, 0};
 
     EXPECT_THROW(
-        (CUDANet::Layers::Conv2d{
-            CUDANet::Shape{8, 8},
+        (ZetaNet::Layers::Conv2d{
+            ZetaNet::Shape{8, 8},
             kernel_shape,
             stride_shape,
             padding_shape,
             backend.get()
         }),
-        CUDANet::InvalidShapeException
+        ZetaNet::InvalidShapeException
     );
 
-    auto input_shape = CUDANet::Shape{3, 8, 8};
+    auto input_shape = ZetaNet::Shape{3, 8, 8};
 
     EXPECT_THROW(
-        (CUDANet::Layers::Conv2d{
+        (ZetaNet::Layers::Conv2d{
             input_shape,
-            CUDANet::Shape{3, 3},
+            ZetaNet::Shape{3, 3},
             stride_shape,
             padding_shape,
             backend.get()
         }),
-        CUDANet::InvalidShapeException
+        ZetaNet::InvalidShapeException
     );
 
     EXPECT_THROW(
-        (CUDANet::Layers::Conv2d{
+        (ZetaNet::Layers::Conv2d{
             input_shape,
             kernel_shape,
-            CUDANet::Shape{1, 1, 1},
+            ZetaNet::Shape{1, 1, 1},
             padding_shape,
             backend.get()
         }),
-        CUDANet::InvalidShapeException
+        ZetaNet::InvalidShapeException
     );
 
     EXPECT_THROW(
-        (CUDANet::Layers::Conv2d{
+        (ZetaNet::Layers::Conv2d{
             input_shape,
             kernel_shape,
             stride_shape,
-            CUDANet::Shape{0},
+            ZetaNet::Shape{0},
             backend.get()
         }),
-        CUDANet::InvalidShapeException
+        ZetaNet::InvalidShapeException
     );
 }
 
@@ -115,7 +115,7 @@ INSTANTIATE_TEST_SUITE_P(
 );
 
 struct Conv2dParams {
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
     size_t         input_0;
     size_t         input_1;
     size_t         input_2;
@@ -171,7 +171,7 @@ class Conv2dForwardTest
 
 template <typename T>
 void run_conv2d_forward_test(const Conv2dParams params, const BackendParams bp) {
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
@@ -181,12 +181,12 @@ void run_conv2d_forward_test(const Conv2dParams params, const BackendParams bp) 
     auto input_data    = load_binary<T>(params.input_path);
     auto expected_data = load_binary<T>(params.expected_path);
 
-    auto input_shape = CUDANet::Shape{params.input_0, params.input_1, params.input_2};
-    auto kernel_shape = CUDANet::Shape{params.kernel_0, params.kernel_1, params.kernel_2};
-    auto stride_shape = CUDANet::Shape{params.stride_0, params.stride_1};
-    auto padding_shape = CUDANet::Shape{params.padding_0, params.padding_1};
+    auto input_shape = ZetaNet::Shape{params.input_0, params.input_1, params.input_2};
+    auto kernel_shape = ZetaNet::Shape{params.kernel_0, params.kernel_1, params.kernel_2};
+    auto stride_shape = ZetaNet::Shape{params.stride_0, params.stride_1};
+    auto padding_shape = ZetaNet::Shape{params.padding_0, params.padding_1};
 
-    auto conv2d = CUDANet::Layers::Conv2d{
+    auto conv2d = ZetaNet::Layers::Conv2d{
         input_shape, kernel_shape, stride_shape, padding_shape, backend.get()
     };
     conv2d.set_weights(weights_data.data());
@@ -212,7 +212,7 @@ template void run_conv2d_forward_test<float>(const Conv2dParams params, const Ba
 
 TEST_P(Conv2dForwardTest, LayerForward) {
     auto [param, bp] = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         try {
             run_conv2d_forward_test<float>(param, bp);
         } catch (const NotImplemented&) {

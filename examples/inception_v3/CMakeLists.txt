@@ -14,10 +14,10 @@ add_library(inception_v3_lib
     inception_utils.cpp
 )
 
-find_library(CUDANet_LIBRARY NAMES CUDANet HINTS ${CMAKE_CURRENT_SOURCE_DIR}/../../build)
+find_library(ZetaNet_LIBRARY NAMES ZetaNet HINTS ${CMAKE_CURRENT_SOURCE_DIR}/../../build)
 find_package(OpenCV REQUIRED COMPONENTS core imgcodecs imgproc)
 
-set (CUDANet_INCLUDE_DIRS
+set (ZetaNet_INCLUDE_DIRS
     ${CMAKE_CURRENT_SOURCE_DIR}/../../include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../include/utils
     ${CMAKE_CURRENT_SOURCE_DIR}/../../include/kernels
@@ -26,9 +26,9 @@ set (CUDANet_INCLUDE_DIRS
 )
 
 target_include_directories(
-    inception_v3_lib PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CUDANet_INCLUDE_DIRS})
+    inception_v3_lib PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${ZetaNet_INCLUDE_DIRS})
 
-target_link_libraries(inception_v3_lib PRIVATE ${CUDANet_LIBRARY} ${OpenCV_LIBS})
+target_link_libraries(inception_v3_lib PRIVATE ${ZetaNet_LIBRARY} ${OpenCV_LIBS})
 
 if(CUDAToolkit_FOUND)
     target_link_libraries(inception_v3_lib PRIVATE CUDA::cudart)
@@ -40,9 +40,9 @@ add_executable(inception_v3
     inception_v3.cpp 
 )
 
-target_include_directories(inception_v3 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${OpenCV_INCLUDE_DIRS} ${CUDANet_INCLUDE_DIRS})
+target_include_directories(inception_v3 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${OpenCV_INCLUDE_DIRS} ${ZetaNet_INCLUDE_DIRS})
 
-target_link_libraries(inception_v3 PRIVATE inception_v3_lib ${CUDANet_LIBRARY})
+target_link_libraries(inception_v3 PRIVATE inception_v3_lib ${ZetaNet_LIBRARY})
 
 if(CUDAToolkit_FOUND)
     set_target_properties(inception_v3 PROPERTIES CUDA_SEPARABLE_COMPILATION ON)

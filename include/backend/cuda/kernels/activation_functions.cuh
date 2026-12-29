@@ -2,7 +2,7 @@
 
 #include <cuda_runtime.h>
 
-namespace CUDANet::Kernels {
+namespace ZetaNet::Kernels {
 
 
 template <typename T>
@@ -19,4 +19,4 @@ __global__ void relu(
     const unsigned int len
 );
 
-}  // namespace CUDANet::Kernels
+}  // namespace ZetaNet::Kernels

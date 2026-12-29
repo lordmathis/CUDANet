@@ -3,7 +3,7 @@
 #include "backend/cpu/cpu.hpp"
 #include "tensor.hpp"
 
-using namespace CUDANet::Backends;
+using namespace ZetaNet::Backends;
 
 void CPU::relu(Tensor& tensor) {
     switch (tensor.get_dtype()) {
@@ -31,7 +31,7 @@ void CPU::relu_impl(Tensor& tensor) {
     }
 }
 
-void CPU::sigmoid(CUDANet::Tensor& tensor) {
+void CPU::sigmoid(ZetaNet::Tensor& tensor) {
     switch (tensor.get_dtype()) {
         case DType::FLOAT32:
             sigmoid_impl<float>(tensor);
@@ -46,7 +46,7 @@ void CPU::sigmoid(CUDANet::Tensor& tensor) {
 template void CPU::sigmoid_impl<float>(Tensor& tensor);
 
 template <typename T>
-void CPU::sigmoid_impl(CUDANet::Tensor& tensor) {
+void CPU::sigmoid_impl(ZetaNet::Tensor& tensor) {
     auto lenght = tensor.numel();
     T* d_ptr = static_cast<T*>(tensor.device_ptr());
 

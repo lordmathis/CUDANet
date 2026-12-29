@@ -2,7 +2,7 @@
 
 #include "layer.hpp"
 
-namespace CUDANet::Layers {
+namespace ZetaNet::Layers {
 
 /**
  * @brief Concatenate layers
@@ -11,26 +11,26 @@ namespace CUDANet::Layers {
 class Concat {
   public:
 
-    Concat(const CUDANet::Shape a_shape, const CUDANet::Shape b_shape, CUDANet::Backend *backend);
-    Concat(const CUDANet::Shape a_shape, const CUDANet::Shape b_shape, CUDANet::DType dtype, CUDANet::Backend *backend);
+    Concat(const ZetaNet::Shape a_shape, const ZetaNet::Shape b_shape, ZetaNet::Backend *backend);
+    Concat(const ZetaNet::Shape a_shape, const ZetaNet::Shape b_shape, ZetaNet::DType dtype, ZetaNet::Backend *backend);
 
     ~Concat();
 
-    CUDANet::Tensor& forward(CUDANet::Tensor& input_a, CUDANet::Tensor& input_b);
+    ZetaNet::Tensor& forward(ZetaNet::Tensor& input_a, ZetaNet::Tensor& input_b);
 
-    CUDANet::Shape output_shape();
+    ZetaNet::Shape output_shape();
 
   private:
-    CUDANet::Shape a_shape;
-    CUDANet::Shape b_shape;
+    ZetaNet::Shape a_shape;
+    ZetaNet::Shape b_shape;
 
-    CUDANet::Shape out_shape;
-    CUDANet::Tensor output;
+    ZetaNet::Shape out_shape;
+    ZetaNet::Tensor output;
 
-    CUDANet::Backend *backend;
+    ZetaNet::Backend *backend;
 
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
 };
 
-}  // namespace CUDANet::Layers
+}  // namespace ZetaNet::Layers
 

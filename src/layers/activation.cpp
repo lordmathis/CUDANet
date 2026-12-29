@@ -6,20 +6,20 @@
 #include "tensor.hpp"
 
 
-using namespace CUDANet::Layers;
+using namespace ZetaNet::Layers;
 
 Activation::Activation(
     ActivationType        activation,
-    const CUDANet::Shape& shape,
-    CUDANet::Backend*     backend
+    const ZetaNet::Shape& shape,
+    ZetaNet::Backend*     backend
 )
     : Activation(activation, shape, backend->get_default_dtype(), backend) {}
 
 Activation::Activation(
     ActivationType        activation,
-    const CUDANet::Shape& shape,
-    CUDANet::DType        dtype,
-    CUDANet::Backend*     backend
+    const ZetaNet::Shape& shape,
+    ZetaNet::DType        dtype,
+    ZetaNet::Backend*     backend
 )
     : activation_type(activation),
       shape(shape),
@@ -34,13 +34,13 @@ Activation::Activation(
 
     if (activation_type == SOFTMAX) {
         softmax_sum =
-            CUDANet::Tensor({static_cast<size_t>(length)}, dtype, backend);
+            ZetaNet::Tensor({static_cast<size_t>(length)}, dtype, backend);
         tensor_max =
-            CUDANet::Tensor({static_cast<size_t>(length)}, dtype, backend);
+            ZetaNet::Tensor({static_cast<size_t>(length)}, dtype, backend);
     }
 }
 
-CUDANet::Tensor& Activation::forward(CUDANet::Tensor& input) {
+ZetaNet::Tensor& Activation::forward(ZetaNet::Tensor& input) {
     switch (activation_type) {
         case ActivationType::SIGMOID:
             backend->sigmoid(input);
@@ -58,11 +58,11 @@ CUDANet::Tensor& Activation::forward(CUDANet::Tensor& input) {
     return input;
 }
 
-CUDANet::Shape Activation::input_shape() {
+ZetaNet::Shape Activation::input_shape() {
     return shape;
 }
 
-CUDANet::Shape Activation::output_shape() {
+ZetaNet::Shape Activation::output_shape() {
     return shape;
 }
 
@@ -86,6 +86,6 @@ size_t Activation::get_biases_size() {
     return 0;
 }
 
-CUDANet::DType Activation::get_dtype() {
+ZetaNet::DType Activation::get_dtype() {
     return dtype;
 }

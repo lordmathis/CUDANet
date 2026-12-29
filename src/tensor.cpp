@@ -2,7 +2,7 @@
 
 #include <stdexcept>
 
-namespace CUDANet {
+namespace ZetaNet {
 
 size_t dtype_size(DType dtype) {
     switch (dtype) {
@@ -16,7 +16,7 @@ size_t dtype_size(DType dtype) {
     }
 }
 
-Tensor::Tensor(Shape shape, CUDANet::Backend* backend)
+Tensor::Tensor(Shape shape, ZetaNet::Backend* backend)
     : Tensor(shape, backend->get_default_dtype(), backend) {}
 
 Tensor::Tensor(Shape shape, DType dtype, Backend* backend)
@@ -128,4 +128,4 @@ void Tensor::set_data(const void* data) {
     backend->copy_to_device(*this, data, total_size);
 }
 
-}  // namespace CUDANet
+}  // namespace ZetaNet

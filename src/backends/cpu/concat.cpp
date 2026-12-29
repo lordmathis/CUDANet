@@ -3,12 +3,12 @@
 #include "backend/cpu/cpu.hpp"
 #include "tensor.hpp"
 
-using namespace CUDANet::Backends;
+using namespace ZetaNet::Backends;
 
-CUDANet::Tensor& CPU::concat(
-    CUDANet::Tensor& input_a,
-    CUDANet::Tensor& input_b,
-    CUDANet::Tensor& output
+ZetaNet::Tensor& CPU::concat(
+    ZetaNet::Tensor& input_a,
+    ZetaNet::Tensor& input_b,
+    ZetaNet::Tensor& output
 ) {
     switch (input_a.get_dtype()) {
         case DType::FLOAT32:
@@ -23,17 +23,17 @@ CUDANet::Tensor& CPU::concat(
     }
 }
 
-template CUDANet::Tensor& CPU::concat_impl<float>(
-    CUDANet::Tensor& input_a,
-    CUDANet::Tensor& input_b,
-    CUDANet::Tensor& output
+template ZetaNet::Tensor& CPU::concat_impl<float>(
+    ZetaNet::Tensor& input_a,
+    ZetaNet::Tensor& input_b,
+    ZetaNet::Tensor& output
 );
 
 template <typename T>
-CUDANet::Tensor& CPU::concat_impl(
-    CUDANet::Tensor& input_a,
-    CUDANet::Tensor& input_b,
-    CUDANet::Tensor& output
+ZetaNet::Tensor& CPU::concat_impl(
+    ZetaNet::Tensor& input_a,
+    ZetaNet::Tensor& input_b,
+    ZetaNet::Tensor& output
 ) {
     T* d_input_a = static_cast<T*>(input_a.device_ptr());
     T* d_input_b = static_cast<T*>(input_b.device_ptr());

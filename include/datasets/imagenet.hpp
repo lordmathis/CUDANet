@@ -3,7 +3,7 @@
 #include <map>
 #include <string>
 
-namespace CUDANet::Utils {
+namespace ZetaNet::Utils {
 
 // clang-format off
 const std::map <int, std::string> IMAGENET_CLASS_MAP = {

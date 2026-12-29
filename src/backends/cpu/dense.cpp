@@ -1,13 +1,13 @@
 #include "backend/cpu/cpu.hpp"
 #include "tensor.hpp"
 
-using namespace CUDANet::Backends;
+using namespace ZetaNet::Backends;
 
-CUDANet::Tensor& CPU::dense(
-    const CUDANet::Tensor& weights,
-    const CUDANet::Tensor& biases,
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
+ZetaNet::Tensor& CPU::dense(
+    const ZetaNet::Tensor& weights,
+    const ZetaNet::Tensor& biases,
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
     const size_t           input_size,
     const size_t           output_size
 ) {
@@ -24,21 +24,21 @@ CUDANet::Tensor& CPU::dense(
     }
 }
 
-template CUDANet::Tensor& CPU::dense_impl<float>(
-    const CUDANet::Tensor& weights,
-    const CUDANet::Tensor& biases,
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
+template ZetaNet::Tensor& CPU::dense_impl<float>(
+    const ZetaNet::Tensor& weights,
+    const ZetaNet::Tensor& biases,
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
     const size_t           input_size,
     const size_t           output_size
 );
 
 template <typename T>
-CUDANet::Tensor& CPU::dense_impl(
-    const CUDANet::Tensor& weights,
-    const CUDANet::Tensor& biases,
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
+ZetaNet::Tensor& CPU::dense_impl(
+    const ZetaNet::Tensor& weights,
+    const ZetaNet::Tensor& biases,
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
     const size_t           input_size,
     const size_t           output_size
 ) {

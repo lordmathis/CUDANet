@@ -2,7 +2,7 @@
 
 #include <cuda_runtime.h>
 
-namespace CUDANet::Kernels {
+namespace ZetaNet::Kernels {
 
 template <typename T>
 __global__ void mat_vec_mul(
@@ -106,4 +106,4 @@ __global__ void sum_reduce(
     const unsigned int len
 );
 
-}  // namespace CUDANet::Kernels
+}  // namespace ZetaNet::Kernels

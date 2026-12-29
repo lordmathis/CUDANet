@@ -16,13 +16,13 @@ target_compile_definitions(test_inception_v3 PRIVATE
 target_include_directories(test_inception_v3 PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
-    ${CUDANet_INCLUDE_DIRS}
+    ${ZetaNet_INCLUDE_DIRS}
     ${OpenCV_INCLUDE_DIRS}
 )
 
 target_link_libraries(test_inception_v3
     ${GTEST_BOTH_LIBRARIES}
-    ${CUDANet_LIBRARY}
+    ${ZetaNet_LIBRARY}
     ${OpenCV_LIBS}
     inception_v3_lib
 )

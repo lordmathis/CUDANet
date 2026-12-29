@@ -1,11 +1,11 @@
 #include <vector>
 
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 
 struct TensorParams {
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
     size_t         size;
     std::string    vector_path;
     std::string    expected_path;
@@ -41,7 +41,7 @@ class TensorMaxTest
 
 template <typename T>
 void run_tensor_max_test(const TensorParams params, const BackendParams bp) {
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
@@ -50,15 +50,15 @@ void run_tensor_max_test(const TensorParams params, const BackendParams bp) {
     auto expected_data = load_binary<T>(params.expected_path);
 
     auto vector = create_tensor<T>(
-        CUDANet::Shape{params.size}, params.dtype, backend.get(),
+        ZetaNet::Shape{params.size}, params.dtype, backend.get(),
         vector_data
     );
     auto expected = create_tensor<T>(
-        CUDANet::Shape{1}, params.dtype, backend.get(), expected_data
+        ZetaNet::Shape{1}, params.dtype, backend.get(), expected_data
     );
 
     auto output = create_output_tensor<T>(
-        CUDANet::Shape{1}, params.dtype, backend.get()
+        ZetaNet::Shape{1}, params.dtype, backend.get()
     );
 
     backend->max(vector, output);
@@ -70,7 +70,7 @@ template void run_tensor_max_test<float>(const TensorParams params, const Backen
 
 TEST_P(TensorMaxTest, TensorMax) {
     auto [param, bp] = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         try {
             run_tensor_max_test<float>(param, bp);
         } catch (const NotImplemented&) {
@@ -101,7 +101,7 @@ class TensorSumTest
 
 template <typename T>
 void run_tensor_sum_test(const TensorParams params, const BackendParams bp) {
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
@@ -110,15 +110,15 @@ void run_tensor_sum_test(const TensorParams params, const BackendParams bp) {
     auto expected_data = load_binary<T>(params.expected_path);
 
     auto vector = create_tensor<T>(
-        CUDANet::Shape{params.size}, params.dtype, backend.get(),
+        ZetaNet::Shape{params.size}, params.dtype, backend.get(),
         vector_data
     );
     auto expected = create_tensor<T>(
-        CUDANet::Shape{1}, params.dtype, backend.get(), expected_data
+        ZetaNet::Shape{1}, params.dtype, backend.get(), expected_data
     );
 
     auto output = create_output_tensor<T>(
-        CUDANet::Shape{1}, params.dtype, backend.get()
+        ZetaNet::Shape{1}, params.dtype, backend.get()
     );
 
     backend->sum(vector, output);
@@ -130,7 +130,7 @@ template void run_tensor_sum_test<float>(const TensorParams params, const Backen
 
 TEST_P(TensorSumTest, TensorSum) {
     auto [param, bp] = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         try {
             run_tensor_sum_test<float>(param, bp);
         } catch (const NotImplemented&) {

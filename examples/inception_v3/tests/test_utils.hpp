@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 
 #ifndef INCEPTION_FIXTURE_ROOT
@@ -37,7 +37,7 @@ std::vector<T> load_binary(const std::string& path) {
 }
 
 template <typename T>
-void verify_output(CUDANet::Tensor& output, const std::vector<T>& expected) {
+void verify_output(ZetaNet::Tensor& output, const std::vector<T>& expected) {
     auto actual = output.to_host<T>();
     ASSERT_EQ(actual.size(), expected.size());
     for (size_t i = 0; i < expected.size(); ++i) {
@@ -49,7 +49,7 @@ void verify_output(CUDANet::Tensor& output, const std::vector<T>& expected) {
 template <typename Block>
 void run_block_test(
     std::unique_ptr<Block> block,
-    CUDANet::Backend*      backend,
+    ZetaNet::Backend*      backend,
     const std::string&     name
 ) {
     auto input_shape = block->input_shape();
@@ -59,13 +59,13 @@ void run_block_test(
     auto expected_data =
         load_binary<float>(FIXTURES_PATH + "/" + name + "/expected.bin");
 
-    CUDANet::Model model{input_shape, block->output_shape()};
+    ZetaNet::Model model{input_shape, block->output_shape()};
     model.register_module(*block);
     model.load_weights(FIXTURES_PATH + "/" + name + "/weights.safetensors");
 
-    auto input = CUDANet::Tensor(input_shape, CUDANet::DType::FLOAT32, backend);
+    auto input = ZetaNet::Tensor(input_shape, ZetaNet::DType::FLOAT32, backend);
     input.set_data(input_data.data());
 
-    CUDANet::Tensor& output = block->forward(input);
+    ZetaNet::Tensor& output = block->forward(input);
     verify_output(output, expected_data);
 }

@@ -3,24 +3,24 @@
 
 #include "layers/avg_pool.hpp"
 
-using namespace CUDANet::Layers;
+using namespace ZetaNet::Layers;
 
 AvgPool2d::AvgPool2d(
-    CUDANet::Shape    input_shape,
-    CUDANet::Shape    pool_shape,
-    CUDANet::Shape    stride_shape,
-    CUDANet::Shape    padding_shape,
-    CUDANet::Backend* backend
+    ZetaNet::Shape    input_shape,
+    ZetaNet::Shape    pool_shape,
+    ZetaNet::Shape    stride_shape,
+    ZetaNet::Shape    padding_shape,
+    ZetaNet::Backend* backend
 )
     : AvgPool2d(input_shape, pool_shape, stride_shape, padding_shape, backend->get_default_dtype(), backend) {}
 
 AvgPool2d::AvgPool2d(
-    CUDANet::Shape    input_shape,
-    CUDANet::Shape    pool_shape,
-    CUDANet::Shape    stride_shape,
-    CUDANet::Shape    padding_shape,
-    CUDANet::DType    dtype,
-    CUDANet::Backend* backend
+    ZetaNet::Shape    input_shape,
+    ZetaNet::Shape    pool_shape,
+    ZetaNet::Shape    stride_shape,
+    ZetaNet::Shape    padding_shape,
+    ZetaNet::DType    dtype,
+    ZetaNet::Backend* backend
 )
     : in_shape(input_shape),
       pool_shape(pool_shape),
@@ -53,7 +53,7 @@ AvgPool2d::AvgPool2d(
             1
     };
 
-    output = CUDANet::Tensor(
+    output = ZetaNet::Tensor(
         Shape{out_shape[0], out_shape[1], out_shape[2]},
         dtype, backend
     );
@@ -61,7 +61,7 @@ AvgPool2d::AvgPool2d(
 
 AvgPool2d::~AvgPool2d() {}
 
-CUDANet::Tensor& AvgPool2d::forward(CUDANet::Tensor& input) {
+ZetaNet::Tensor& AvgPool2d::forward(ZetaNet::Tensor& input) {
     output.zero();
     backend->avg_pool2d(
         input,
@@ -75,11 +75,11 @@ CUDANet::Tensor& AvgPool2d::forward(CUDANet::Tensor& input) {
     return output;
 }
 
-CUDANet::Shape AvgPool2d::input_shape() {
+ZetaNet::Shape AvgPool2d::input_shape() {
     return in_shape;
 }
 
-CUDANet::Shape AvgPool2d::output_shape() {
+ZetaNet::Shape AvgPool2d::output_shape() {
     return out_shape;
 }
 
@@ -103,34 +103,34 @@ size_t AvgPool2d::get_biases_size() {
     return 0;
 }
 
-CUDANet::DType AvgPool2d::get_dtype() {
+ZetaNet::DType AvgPool2d::get_dtype() {
     return dtype;
 }
 
-CUDANet::Shape AvgPool2d::get_pool_shape() {
+ZetaNet::Shape AvgPool2d::get_pool_shape() {
     return pool_shape;
 }
 
-CUDANet::Shape AvgPool2d::get_stride_shape() {
+ZetaNet::Shape AvgPool2d::get_stride_shape() {
     return stride_shape;
 }
 
-CUDANet::Shape AvgPool2d::get_padding_shape() {
+ZetaNet::Shape AvgPool2d::get_padding_shape() {
     return padding_shape;
 }
 
 AdaptiveAvgPool2d::AdaptiveAvgPool2d(
-    CUDANet::Shape        input_shape,
-    CUDANet::Shape        output_shape,
-    CUDANet::Backend *backend
+    ZetaNet::Shape        input_shape,
+    ZetaNet::Shape        output_shape,
+    ZetaNet::Backend *backend
 )
     : AdaptiveAvgPool2d(input_shape, output_shape, backend->get_default_dtype(), backend) {}
 
 AdaptiveAvgPool2d::AdaptiveAvgPool2d(
-    CUDANet::Shape        input_shape,
-    CUDANet::Shape        output_shape,
-    CUDANet::DType        dtype,
-    CUDANet::Backend *backend
+    ZetaNet::Shape        input_shape,
+    ZetaNet::Shape        output_shape,
+    ZetaNet::DType        dtype,
+    ZetaNet::Backend *backend
 )
     : AvgPool2d(
         input_shape,
@@ -154,7 +154,7 @@ AdaptiveAvgPool2d::AdaptiveAvgPool2d(
     ) {
     out_shape = output_shape;
 
-    output = CUDANet::Tensor(
+    output = ZetaNet::Tensor(
         Shape{out_shape[0], out_shape[1], out_shape[2]},
         dtype, backend
     );

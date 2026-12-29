@@ -5,11 +5,11 @@
 #include "shape.hpp"
 #include "tensor.hpp"
 
-#define CUDANET_SAME_PADDING(inputSize, kernelSize, stride) \
+#define ZETANET_SAME_PADDING(inputSize, kernelSize, stride) \
     ((stride - 1) * inputSize - stride + kernelSize) / 2;
 
 
-namespace CUDANet {
+namespace ZetaNet {
 
 /**
  * @brief Basic Layer
@@ -17,16 +17,16 @@ namespace CUDANet {
  */
 class Layer {
   protected:
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
   public:
 
     virtual ~Layer(){};
 
-    virtual CUDANet::Tensor& forward(CUDANet::Tensor &input) = 0;
+    virtual ZetaNet::Tensor& forward(ZetaNet::Tensor &input) = 0;
     
-    virtual CUDANet::Shape input_shape() = 0;
+    virtual ZetaNet::Shape input_shape() = 0;
 
-    virtual CUDANet::Shape output_shape() = 0;
+    virtual ZetaNet::Shape output_shape() = 0;
 
     virtual size_t input_size() = 0;
 
@@ -40,7 +40,7 @@ class Layer {
 
     virtual size_t get_biases_size() = 0;
 
-    virtual CUDANet::DType get_dtype() = 0;
+    virtual ZetaNet::DType get_dtype() = 0;
 };
 
-}  // namespace CUDANet
+}  // namespace ZetaNet

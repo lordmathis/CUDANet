@@ -12,7 +12,7 @@
 #include <stdexcept>
 #include <vector>
 
-namespace CUDANet {
+namespace ZetaNet {
 
 struct Shape {
     static constexpr size_t MAX_DIMS = 8;
@@ -114,4 +114,4 @@ class InvalidShapeException : public std::runtime_error {
           ) {}
 };
 
-}  // namespace CUDANet
+}  // namespace ZetaNet

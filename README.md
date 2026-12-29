@@ -1,4 +1,4 @@
-# CUDANet
+# ZetaNet
 
 Deep learning inference library written from scratch with CUDA and CPU backends.
 
@@ -31,29 +31,29 @@ make
 Layers run on a backend. Create one first, then pass it to every layer you construct.
 
 ```cpp
-auto backend = CUDANet::BackendFactory::create(
-    CUDANet::CUDA_BACKEND,
-    CUDANet::BackendConfig{}
+auto backend = ZetaNet::BackendFactory::create(
+    ZetaNet::CUDA_BACKEND,
+    ZetaNet::BackendConfig{}
 );
 
-CUDANet::Model model{
-    CUDANet::Shape{1, 28, 28},
-    CUDANet::Shape{10}
+ZetaNet::Model model{
+    ZetaNet::Shape{1, 28, 28},
+    ZetaNet::Shape{10}
 };
 
 // Conv2d
-CUDANet::Layers::Conv2d conv1{
-    CUDANet::Shape{1, 28, 28},  // input shape
-    CUDANet::Shape{8, 3, 3},    // kernel shape
-    CUDANet::Shape{1, 1},       // stride
-    CUDANet::Shape{1, 1},       // padding
+ZetaNet::Layers::Conv2d conv1{
+    ZetaNet::Shape{1, 28, 28},  // input shape
+    ZetaNet::Shape{8, 3, 3},    // kernel shape
+    ZetaNet::Shape{1, 1},       // stride
+    ZetaNet::Shape{1, 1},       // padding
     backend.get()
 };
 
 // Activations are layers of their own
-CUDANet::Layers::Activation relu1{
-    CUDANet::Layers::RELU,
-    CUDANet::Shape{8, 28, 28},
+ZetaNet::Layers::Activation relu1{
+    ZetaNet::Layers::RELU,
+    ZetaNet::Shape{8, 28, 28},
     backend.get()
 };
 
@@ -67,28 +67,28 @@ model.register_layer("relu1", &relu1);
 Run prediction by passing the input through the layers in the order they have been added.
 
 ```cpp
-CUDANet::Tensor input{CUDANet::Shape{1, 28, 28}, backend.get()};
+ZetaNet::Tensor input{ZetaNet::Shape{1, 28, 28}, backend.get()};
 input.set_data(data.data());
 
-CUDANet::Tensor& output = model.predict(input);
+ZetaNet::Tensor& output = model.predict(input);
 ```
 
 If you want to use more complex forward pass, using `Concat` or `Add` layers, you can subclass the model class and override the default `predict` function
 
 ```cpp
-class MyModel : public CUDANet::Model {
+class MyModel : public ZetaNet::Model {
     ...
 }
 
 ...
 
-CUDANet::Tensor& MyModel::predict(CUDANet::Tensor& input) {
-    CUDANet::Tensor& d_input = input;
+ZetaNet::Tensor& MyModel::predict(ZetaNet::Tensor& input) {
+    ZetaNet::Tensor& d_input = input;
 
-    CUDANet::Tensor& d_conv1 = get_layer("conv1")->forward(d_input);
-    CUDANet::Tensor& d_conv2 = get_layer("conv2")->forward(d_input);
+    ZetaNet::Tensor& d_conv1 = get_layer("conv1")->forward(d_input);
+    ZetaNet::Tensor& d_conv2 = get_layer("conv2")->forward(d_input);
 
-    CUDANet::Tensor& d_output = concatLayer->forward(d_conv1, d_conv2);
+    ZetaNet::Tensor& d_output = concatLayer->forward(d_conv1, d_conv2);
 
     return outputLayer->forward(d_output);
 }
@@ -96,7 +96,7 @@ CUDANet::Tensor& MyModel::predict(CUDANet::Tensor& input) {
 
 ### Load Pre-trained Weights
 
-CUDANet uses the safetensors format to load weights and biases.
+ZetaNet uses the safetensors format to load weights and biases.
 
 ```
 [u_int64 header size, JSON header, tensor values]

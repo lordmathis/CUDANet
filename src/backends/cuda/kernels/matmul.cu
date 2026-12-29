@@ -1,7 +1,7 @@
 #include "backend/cuda/cuda.cuh"
 #include "backend/cuda/kernels/matmul.cuh"
 
-using namespace CUDANet;
+using namespace ZetaNet;
 
 template __global__ void Kernels::mat_vec_mul<float>(
     const float* __restrict__ d_matrix,

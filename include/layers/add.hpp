@@ -3,25 +3,25 @@
 #include "shape.hpp"
 #include "tensor.hpp"
 
-namespace CUDANet::Layers {
+namespace ZetaNet::Layers {
 
 class Add {
   public:
-    Add(CUDANet::Shape a_shape, CUDANet::Shape b_shape, CUDANet::Backend* backend);
-    Add(CUDANet::Shape a_shape, CUDANet::Shape b_shape, CUDANet::DType dtype, CUDANet::Backend* backend);
+    Add(ZetaNet::Shape a_shape, ZetaNet::Shape b_shape, ZetaNet::Backend* backend);
+    Add(ZetaNet::Shape a_shape, ZetaNet::Shape b_shape, ZetaNet::DType dtype, ZetaNet::Backend* backend);
 
     ~Add();
 
-    CUDANet::Tensor&
-    forward(CUDANet::Tensor& input_a, CUDANet::Tensor& input_b);
+    ZetaNet::Tensor&
+    forward(ZetaNet::Tensor& input_a, ZetaNet::Tensor& input_b);
 
   private:
-    CUDANet::Shape out_shape;
-    CUDANet::Tensor output;
+    ZetaNet::Shape out_shape;
+    ZetaNet::Tensor output;
 
-    CUDANet::Backend *backend;
+    ZetaNet::Backend *backend;
 
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
 };
 
-}  // namespace CUDANet::Layers
+}  // namespace ZetaNet::Layers

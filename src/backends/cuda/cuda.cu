@@ -5,7 +5,7 @@
 #include "backend/cuda/cuda.cuh"
 #include "tensor.hpp"
 
-using namespace CUDANet::Backends;
+using namespace ZetaNet::Backends;
 
 
 CUDA::CUDA(const BackendConfig& config) {
@@ -53,7 +53,7 @@ void CUDA::set_default_dtype(DType dtype) {
     default_dtype = dtype;
 }
 
-CUDANet::DType CUDA::get_default_dtype() const {
+ZetaNet::DType CUDA::get_default_dtype() const {
     if (default_dtype) {
         return default_dtype.value();
     }

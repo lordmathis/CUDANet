@@ -4,20 +4,20 @@
 #include "layers/batch_norm.hpp"
 #include "layer.hpp"
 
-using namespace CUDANet::Layers;
+using namespace ZetaNet::Layers;
 
 BatchNorm2d::BatchNorm2d(
-    CUDANet::Shape input_shape,
+    ZetaNet::Shape input_shape,
     float          eps,
-    CUDANet::Backend *backend
+    ZetaNet::Backend *backend
 )
     : BatchNorm2d(input_shape, eps, backend->get_default_dtype(), backend) {}
 
 BatchNorm2d::BatchNorm2d(
-    CUDANet::Shape input_shape,
+    ZetaNet::Shape input_shape,
     float          eps,
-    CUDANet::DType dtype,
-    CUDANet::Backend *backend
+    ZetaNet::DType dtype,
+    ZetaNet::Backend *backend
 )
     : in_shape(input_shape), backend(backend)  {
 
@@ -27,27 +27,27 @@ BatchNorm2d::BatchNorm2d(
 
     this->dtype = dtype;
 
-    epsilon = CUDANet::Tensor({1}, dtype, backend);
+    epsilon = ZetaNet::Tensor({1}, dtype, backend);
     epsilon.set_data(&eps);
 
-    running_mean = CUDANet::Tensor({in_shape[0]}, dtype, backend);
+    running_mean = ZetaNet::Tensor({in_shape[0]}, dtype, backend);
     running_mean.zero();
 
-    running_var = CUDANet::Tensor({in_shape[0]}, dtype, backend);
+    running_var = ZetaNet::Tensor({in_shape[0]}, dtype, backend);
     running_var.fill(1);
 
-    weights = CUDANet::Tensor({in_shape[0]}, dtype, backend);
+    weights = ZetaNet::Tensor({in_shape[0]}, dtype, backend);
     weights.fill(1);
 
-    biases = CUDANet::Tensor({in_shape[0]}, dtype, backend);
+    biases = ZetaNet::Tensor({in_shape[0]}, dtype, backend);
     biases.zero();
 
-    output = CUDANet::Tensor(in_shape, dtype, backend);
+    output = ZetaNet::Tensor(in_shape, dtype, backend);
 }
 
 BatchNorm2d::~BatchNorm2d() {}
 
-CUDANet::Tensor& BatchNorm2d::forward(CUDANet::Tensor& input) {
+ZetaNet::Tensor& BatchNorm2d::forward(ZetaNet::Tensor& input) {
     output.zero();
     backend->batch_norm(
         input,
@@ -62,11 +62,11 @@ CUDANet::Tensor& BatchNorm2d::forward(CUDANet::Tensor& input) {
     return output;
 }
 
-CUDANet::Shape BatchNorm2d::input_shape() {
+ZetaNet::Shape BatchNorm2d::input_shape() {
     return in_shape;
 }
 
-CUDANet::Shape BatchNorm2d::output_shape() {
+ZetaNet::Shape BatchNorm2d::output_shape() {
     return in_shape;
 }
 
@@ -94,7 +94,7 @@ size_t BatchNorm2d::get_biases_size() {
     return biases.size();
 }
 
-CUDANet::DType BatchNorm2d::get_dtype() {
+ZetaNet::DType BatchNorm2d::get_dtype() {
     return dtype;
 }
 

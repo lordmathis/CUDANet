@@ -7,13 +7,13 @@
 
 #include "layer.hpp"
 
-namespace CUDANet {
+namespace ZetaNet {
 
 class Module {
   public:
-    CUDANet::Shape input_shape();
+    ZetaNet::Shape input_shape();
 
-    CUDANet::Shape output_shape();
+    ZetaNet::Shape output_shape();
 
     void register_layer(const std::string& name, Layer* layer);
 
@@ -24,8 +24,8 @@ class Module {
   protected:
     std::vector<std::pair<std::string, Layer*>> layers;
 
-    CUDANet::Shape in_shape;
-    CUDANet::Shape out_shape;
+    ZetaNet::Shape in_shape;
+    ZetaNet::Shape out_shape;
 };
 
-}  // namespace CUDANet
+}  // namespace ZetaNet

@@ -2,24 +2,24 @@
 
 #include "layers/max_pool.hpp"
 
-using namespace CUDANet::Layers;
+using namespace ZetaNet::Layers;
 
 MaxPool2d::MaxPool2d(
-    CUDANet::Shape    input_shape,
-    CUDANet::Shape    pool_shape,
-    CUDANet::Shape    stride_shape,
-    CUDANet::Shape    padding_shape,
-    CUDANet::Backend* backend
+    ZetaNet::Shape    input_shape,
+    ZetaNet::Shape    pool_shape,
+    ZetaNet::Shape    stride_shape,
+    ZetaNet::Shape    padding_shape,
+    ZetaNet::Backend* backend
 )
     : MaxPool2d(input_shape, pool_shape, stride_shape, padding_shape, backend->get_default_dtype(), backend) {}
 
 MaxPool2d::MaxPool2d(
-    CUDANet::Shape    input_shape,
-    CUDANet::Shape    pool_shape,
-    CUDANet::Shape    stride_shape,
-    CUDANet::Shape    padding_shape,
-    CUDANet::DType    dtype,
-    CUDANet::Backend* backend
+    ZetaNet::Shape    input_shape,
+    ZetaNet::Shape    pool_shape,
+    ZetaNet::Shape    stride_shape,
+    ZetaNet::Shape    padding_shape,
+    ZetaNet::DType    dtype,
+    ZetaNet::Backend* backend
 )
     : in_shape(input_shape),
       pool_shape(pool_shape),
@@ -52,7 +52,7 @@ MaxPool2d::MaxPool2d(
             1
     };
 
-    output = CUDANet::Tensor(
+    output = ZetaNet::Tensor(
         Shape{out_shape[0], out_shape[1], out_shape[2]},
         dtype, backend
     );
@@ -60,7 +60,7 @@ MaxPool2d::MaxPool2d(
 
 MaxPool2d::~MaxPool2d() {}
 
-CUDANet::Tensor& MaxPool2d::forward(CUDANet::Tensor& input) {
+ZetaNet::Tensor& MaxPool2d::forward(ZetaNet::Tensor& input) {
     output.zero();
     backend->max_pool2d(
         input, output, in_shape, pool_shape, stride_shape, padding_shape,
@@ -69,11 +69,11 @@ CUDANet::Tensor& MaxPool2d::forward(CUDANet::Tensor& input) {
     return output;
 }
 
-CUDANet::Shape MaxPool2d::input_shape() {
+ZetaNet::Shape MaxPool2d::input_shape() {
     return in_shape;
 }
 
-CUDANet::Shape MaxPool2d::output_shape() {
+ZetaNet::Shape MaxPool2d::output_shape() {
     return out_shape;
 }
 
@@ -97,6 +97,6 @@ size_t MaxPool2d::get_biases_size() {
     return 0;
 }
 
-CUDANet::DType MaxPool2d::get_dtype() {
+ZetaNet::DType MaxPool2d::get_dtype() {
     return dtype;
 }

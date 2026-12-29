@@ -6,7 +6,7 @@
 #include "shape.hpp"
 #include "exceptions.hpp"
 
-namespace CUDANet {
+namespace ZetaNet {
 
 // Forward declarations
 class Backend;
@@ -39,114 +39,114 @@ class Backend {
     virtual void  deallocate(void* ptr)  = 0;
 
     // Tensor ops
-    virtual void print(const CUDANet::Tensor& input) = 0;
-    virtual void zero(CUDANet::Tensor& input)        = 0;
-    virtual void fill(CUDANet::Tensor& input, int data) = 0;
+    virtual void print(const ZetaNet::Tensor& input) = 0;
+    virtual void zero(ZetaNet::Tensor& input)        = 0;
+    virtual void fill(ZetaNet::Tensor& input, int data) = 0;
 
     virtual void
-    copy_to_device(CUDANet::Tensor& tensor, const void* data, size_t size) = 0;
+    copy_to_device(ZetaNet::Tensor& tensor, const void* data, size_t size) = 0;
     virtual void
-    copy_to_host(CUDANet::Tensor& tensor, void* output) = 0;
+    copy_to_host(ZetaNet::Tensor& tensor, void* output) = 0;
 
-    virtual void sum(const CUDANet::Tensor& input, CUDANet::Tensor& sum) {
+    virtual void sum(const ZetaNet::Tensor& input, ZetaNet::Tensor& sum) {
         throw NotImplemented();
     };
-    virtual void max(const CUDANet::Tensor& input, CUDANet::Tensor& max) {
+    virtual void max(const ZetaNet::Tensor& input, ZetaNet::Tensor& max) {
         throw NotImplemented();
     }
 
     // Layer ops
-    virtual void relu(CUDANet::Tensor& tensor) {
+    virtual void relu(ZetaNet::Tensor& tensor) {
         throw NotImplemented();
     }
-    virtual void sigmoid(CUDANet::Tensor& tensor) {
+    virtual void sigmoid(ZetaNet::Tensor& tensor) {
         throw NotImplemented();
     }
     virtual void softmax(
-        CUDANet::Tensor& tensor,
-        CUDANet::Tensor& temp_max,
-        CUDANet::Tensor& temp_sum
+        ZetaNet::Tensor& tensor,
+        ZetaNet::Tensor& temp_max,
+        ZetaNet::Tensor& temp_sum
     ) {
         throw NotImplemented();
     }
 
-    virtual CUDANet::Tensor& dense(
-        const CUDANet::Tensor& weights,
-        const CUDANet::Tensor& biases,
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor& output,
+    virtual ZetaNet::Tensor& dense(
+        const ZetaNet::Tensor& weights,
+        const ZetaNet::Tensor& biases,
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor& output,
         const size_t           input_size,
         const size_t           output_size
     ) {
         throw NotImplemented();
     }
 
-    virtual CUDANet::Tensor& conv2d(
-        const CUDANet::Tensor& weights,
-        const CUDANet::Tensor& biases,
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor& output,
-        const CUDANet::Shape in_shape,
-        const CUDANet::Shape padding_shape,
-        const CUDANet::Shape kernel_shape,
-        const CUDANet::Shape stride_shape,
-        const CUDANet::Shape out_shape
+    virtual ZetaNet::Tensor& conv2d(
+        const ZetaNet::Tensor& weights,
+        const ZetaNet::Tensor& biases,
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor& output,
+        const ZetaNet::Shape in_shape,
+        const ZetaNet::Shape padding_shape,
+        const ZetaNet::Shape kernel_shape,
+        const ZetaNet::Shape stride_shape,
+        const ZetaNet::Shape out_shape
     ) {
         throw NotImplemented();
     }
 
-    virtual CUDANet::Tensor& max_pool2d(
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor& output,
-        CUDANet::Shape input_shape,
-        CUDANet::Shape pool_shape,
-        CUDANet::Shape stride_shape,
-        CUDANet::Shape padding_shape,
-        CUDANet::Shape output_shape
+    virtual ZetaNet::Tensor& max_pool2d(
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor& output,
+        ZetaNet::Shape input_shape,
+        ZetaNet::Shape pool_shape,
+        ZetaNet::Shape stride_shape,
+        ZetaNet::Shape padding_shape,
+        ZetaNet::Shape output_shape
     ) {
         throw NotImplemented();
     }
 
-    virtual CUDANet::Tensor& avg_pool2d(
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor& output,
-        CUDANet::Shape input_shape,
-        CUDANet::Shape pool_shape,
-        CUDANet::Shape stride_shape,
-        CUDANet::Shape padding_shape,
-        CUDANet::Shape output_shape
+    virtual ZetaNet::Tensor& avg_pool2d(
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor& output,
+        ZetaNet::Shape input_shape,
+        ZetaNet::Shape pool_shape,
+        ZetaNet::Shape stride_shape,
+        ZetaNet::Shape padding_shape,
+        ZetaNet::Shape output_shape
     ) {
         throw NotImplemented();
     }
 
-    virtual CUDANet::Tensor& batch_norm(
-        const CUDANet::Tensor& input,
-        CUDANet::Tensor& output,
-        CUDANet::Shape input_shape,
-        CUDANet::Tensor& weights,
-        CUDANet::Tensor& biases,
-        CUDANet::Tensor& running_mean,
-        CUDANet::Tensor& running_var,
-        CUDANet::Tensor& epsilon
+    virtual ZetaNet::Tensor& batch_norm(
+        const ZetaNet::Tensor& input,
+        ZetaNet::Tensor& output,
+        ZetaNet::Shape input_shape,
+        ZetaNet::Tensor& weights,
+        ZetaNet::Tensor& biases,
+        ZetaNet::Tensor& running_mean,
+        ZetaNet::Tensor& running_var,
+        ZetaNet::Tensor& epsilon
     ) {
         throw NotImplemented();
     }
 
-    virtual CUDANet::Tensor& concat(
-        CUDANet::Tensor& input_a,
-        CUDANet::Tensor& input_b,
-        CUDANet::Tensor& output
+    virtual ZetaNet::Tensor& concat(
+        ZetaNet::Tensor& input_a,
+        ZetaNet::Tensor& input_b,
+        ZetaNet::Tensor& output
     ) {
         throw NotImplemented();
     }
 
-    virtual CUDANet::Tensor& add(
-        CUDANet::Tensor& input_a,
-        CUDANet::Tensor& input_b,
-        CUDANet::Tensor& output
+    virtual ZetaNet::Tensor& add(
+        ZetaNet::Tensor& input_a,
+        ZetaNet::Tensor& input_b,
+        ZetaNet::Tensor& output
     ) {
         throw NotImplemented();
     }
 };
 
-}  // namespace CUDANet
+}  // namespace ZetaNet

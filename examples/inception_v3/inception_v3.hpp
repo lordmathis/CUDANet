@@ -1,7 +1,7 @@
 #ifndef INCEPTION_V3_HPP
 #define INCEPTION_V3_HPP
 
-#include <cudanet.hpp>
+#include <zetanet.hpp>
 
 #include <memory>
 #include <string>
@@ -10,36 +10,36 @@
 std::vector<float>
 read_and_normalize_image(const std::string &image_path, int resize_size, int crop_size);
 
-class BasicConv2d : public CUDANet::Module {
+class BasicConv2d : public ZetaNet::Module {
   public:
     BasicConv2d(
-        CUDANet::Shape     input_shape,
-        CUDANet::Shape     kernel_shape,
-        CUDANet::Shape     stride_shape,
-        CUDANet::Shape     padding_shape,
+        ZetaNet::Shape     input_shape,
+        ZetaNet::Shape     kernel_shape,
+        ZetaNet::Shape     stride_shape,
+        ZetaNet::Shape     padding_shape,
         const std::string &prefix,
-        CUDANet::Backend  *backend
+        ZetaNet::Backend  *backend
     );
 
-    CUDANet::Tensor& forward(CUDANet::Tensor& input);
+    ZetaNet::Tensor& forward(ZetaNet::Tensor& input);
 
-    std::unique_ptr<CUDANet::Layers::Conv2d>      conv;
-    std::unique_ptr<CUDANet::Layers::BatchNorm2d> bn;
+    std::unique_ptr<ZetaNet::Layers::Conv2d>      conv;
+    std::unique_ptr<ZetaNet::Layers::BatchNorm2d> bn;
 
   private:
-    std::unique_ptr<CUDANet::Layers::Activation> relu;
+    std::unique_ptr<ZetaNet::Layers::Activation> relu;
 };
 
-class InceptionA : public CUDANet::Module {
+class InceptionA : public ZetaNet::Module {
   public:
     InceptionA(
-        CUDANet::Shape     input_shape,
+        ZetaNet::Shape     input_shape,
         int                pool_features,
         const std::string &prefix,
-        CUDANet::Backend  *backend
+        ZetaNet::Backend  *backend
     );
 
-    CUDANet::Tensor& forward(CUDANet::Tensor& input);
+    ZetaNet::Tensor& forward(ZetaNet::Tensor& input);
 
   private:
     std::unique_ptr<BasicConv2d> branch1x1;
@@ -51,23 +51,23 @@ class InceptionA : public CUDANet::Module {
     std::unique_ptr<BasicConv2d> branch3x3dbl_2;
     std::unique_ptr<BasicConv2d> branch3x3dbl_3;
 
-    std::unique_ptr<CUDANet::Layers::AvgPool2d>  branch_pool_1;
+    std::unique_ptr<ZetaNet::Layers::AvgPool2d>  branch_pool_1;
     std::unique_ptr<BasicConv2d>                 branch_pool_2;
 
-    std::unique_ptr<CUDANet::Layers::Concat> concat_1;
-    std::unique_ptr<CUDANet::Layers::Concat> concat_2;
-    std::unique_ptr<CUDANet::Layers::Concat> concat_3;
+    std::unique_ptr<ZetaNet::Layers::Concat> concat_1;
+    std::unique_ptr<ZetaNet::Layers::Concat> concat_2;
+    std::unique_ptr<ZetaNet::Layers::Concat> concat_3;
 };
 
-class InceptionB : public CUDANet::Module {
+class InceptionB : public ZetaNet::Module {
   public:
     InceptionB(
-        CUDANet::Shape     input_shape,
+        ZetaNet::Shape     input_shape,
         const std::string &prefix,
-        CUDANet::Backend  *backend
+        ZetaNet::Backend  *backend
     );
 
-    CUDANet::Tensor& forward(CUDANet::Tensor& input);
+    ZetaNet::Tensor& forward(ZetaNet::Tensor& input);
 
   private:
     std::unique_ptr<BasicConv2d> branch3x3;
@@ -76,22 +76,22 @@ class InceptionB : public CUDANet::Module {
     std::unique_ptr<BasicConv2d> branch3x3dbl_2;
     std::unique_ptr<BasicConv2d> branch3x3dbl_3;
 
-    std::unique_ptr<CUDANet::Layers::MaxPool2d> branch_pool;
+    std::unique_ptr<ZetaNet::Layers::MaxPool2d> branch_pool;
 
-    std::unique_ptr<CUDANet::Layers::Concat> concat_1;
-    std::unique_ptr<CUDANet::Layers::Concat> concat_2;
+    std::unique_ptr<ZetaNet::Layers::Concat> concat_1;
+    std::unique_ptr<ZetaNet::Layers::Concat> concat_2;
 };
 
-class InceptionC : public CUDANet::Module {
+class InceptionC : public ZetaNet::Module {
   public:
     InceptionC(
-        CUDANet::Shape     input_shape,
+        ZetaNet::Shape     input_shape,
         int                channels_7x7,
         const std::string &prefix,
-        CUDANet::Backend  *backend
+        ZetaNet::Backend  *backend
     );
 
-    CUDANet::Tensor& forward(CUDANet::Tensor& input);
+    ZetaNet::Tensor& forward(ZetaNet::Tensor& input);
 
   private:
     std::unique_ptr<BasicConv2d> branch1x1;
@@ -106,23 +106,23 @@ class InceptionC : public CUDANet::Module {
     std::unique_ptr<BasicConv2d> branch7x7dbl_4;
     std::unique_ptr<BasicConv2d> branch7x7dbl_5;
 
-    std::unique_ptr<CUDANet::Layers::AvgPool2d>  branch_pool_1;
+    std::unique_ptr<ZetaNet::Layers::AvgPool2d>  branch_pool_1;
     std::unique_ptr<BasicConv2d>                 branch_pool_2;
 
-    std::unique_ptr<CUDANet::Layers::Concat> concat_1;
-    std::unique_ptr<CUDANet::Layers::Concat> concat_2;
-    std::unique_ptr<CUDANet::Layers::Concat> concat_3;
+    std::unique_ptr<ZetaNet::Layers::Concat> concat_1;
+    std::unique_ptr<ZetaNet::Layers::Concat> concat_2;
+    std::unique_ptr<ZetaNet::Layers::Concat> concat_3;
 };
 
-class InceptionD : public CUDANet::Module {
+class InceptionD : public ZetaNet::Module {
   public:
     InceptionD(
-        CUDANet::Shape     input_shape,
+        ZetaNet::Shape     input_shape,
         const std::string &prefix,
-        CUDANet::Backend  *backend
+        ZetaNet::Backend  *backend
     );
 
-    CUDANet::Tensor& forward(CUDANet::Tensor& input);
+    ZetaNet::Tensor& forward(ZetaNet::Tensor& input);
 
   private:
     std::unique_ptr<BasicConv2d> branch3x3_1;
@@ -133,21 +133,21 @@ class InceptionD : public CUDANet::Module {
     std::unique_ptr<BasicConv2d> branch7x7x3_3;
     std::unique_ptr<BasicConv2d> branch7x7x3_4;
 
-    std::unique_ptr<CUDANet::Layers::MaxPool2d> branch_pool;
+    std::unique_ptr<ZetaNet::Layers::MaxPool2d> branch_pool;
 
-    std::unique_ptr<CUDANet::Layers::Concat> concat_1;
-    std::unique_ptr<CUDANet::Layers::Concat> concat_2;
+    std::unique_ptr<ZetaNet::Layers::Concat> concat_1;
+    std::unique_ptr<ZetaNet::Layers::Concat> concat_2;
 };
 
-class InceptionE : public CUDANet::Module {
+class InceptionE : public ZetaNet::Module {
   public:
     InceptionE(
-        CUDANet::Shape     input_shape,
+        ZetaNet::Shape     input_shape,
         const std::string &prefix,
-        CUDANet::Backend  *backend
+        ZetaNet::Backend  *backend
     );
 
-    CUDANet::Tensor& forward(CUDANet::Tensor& input);
+    ZetaNet::Tensor& forward(ZetaNet::Tensor& input);
 
   private:
     std::unique_ptr<BasicConv2d> branch1x1;
@@ -155,43 +155,43 @@ class InceptionE : public CUDANet::Module {
     std::unique_ptr<BasicConv2d> branch3x3_1;
     std::unique_ptr<BasicConv2d> branch3x3_2a;
     std::unique_ptr<BasicConv2d> branch3x3_2b;
-    std::unique_ptr<CUDANet::Layers::Concat> branch_3x3_2_concat;
+    std::unique_ptr<ZetaNet::Layers::Concat> branch_3x3_2_concat;
 
     std::unique_ptr<BasicConv2d> branch3x3dbl_1;
     std::unique_ptr<BasicConv2d> branch3x3dbl_2;
     std::unique_ptr<BasicConv2d> branch3x3dbl_3a;
     std::unique_ptr<BasicConv2d> branch3x3dbl_3b;
-    std::unique_ptr<CUDANet::Layers::Concat> branch_3x3dbl_3_concat;
+    std::unique_ptr<ZetaNet::Layers::Concat> branch_3x3dbl_3_concat;
 
-    std::unique_ptr<CUDANet::Layers::AvgPool2d>  branch_pool_1;
+    std::unique_ptr<ZetaNet::Layers::AvgPool2d>  branch_pool_1;
     std::unique_ptr<BasicConv2d>                 branch_pool_2;
 
-    std::unique_ptr<CUDANet::Layers::Concat> concat_1;
-    std::unique_ptr<CUDANet::Layers::Concat> concat_2;
-    std::unique_ptr<CUDANet::Layers::Concat> concat_3;
+    std::unique_ptr<ZetaNet::Layers::Concat> concat_1;
+    std::unique_ptr<ZetaNet::Layers::Concat> concat_2;
+    std::unique_ptr<ZetaNet::Layers::Concat> concat_3;
 };
 
-class InceptionV3 : public CUDANet::Model {
+class InceptionV3 : public ZetaNet::Model {
   public:
     InceptionV3(
-        CUDANet::Shape    input_shape,
+        ZetaNet::Shape    input_shape,
         int               num_classes,
-        CUDANet::Backend *backend
+        ZetaNet::Backend *backend
     );
 
-    CUDANet::Tensor& predict(CUDANet::Tensor& input) override;
+    ZetaNet::Tensor& predict(ZetaNet::Tensor& input) override;
 
   private:
     std::unique_ptr<BasicConv2d> conv2d_1a_3x3;
     std::unique_ptr<BasicConv2d> conv2d_2a_3x3;
     std::unique_ptr<BasicConv2d> conv2d_2b_3x3;
 
-    std::unique_ptr<CUDANet::Layers::MaxPool2d> maxpool_1;
+    std::unique_ptr<ZetaNet::Layers::MaxPool2d> maxpool_1;
 
     std::unique_ptr<BasicConv2d> conv2d_3b_1x1;
     std::unique_ptr<BasicConv2d> conv2d_4a_3x3;
 
-    std::unique_ptr<CUDANet::Layers::MaxPool2d> maxpool_2;
+    std::unique_ptr<ZetaNet::Layers::MaxPool2d> maxpool_2;
 
     std::unique_ptr<InceptionA> mixed_5b;
     std::unique_ptr<InceptionA> mixed_5c;
@@ -209,9 +209,9 @@ class InceptionV3 : public CUDANet::Model {
     std::unique_ptr<InceptionE> mixed_7b;
     std::unique_ptr<InceptionE> mixed_7c;
 
-    std::unique_ptr<CUDANet::Layers::AdaptiveAvgPool2d> avg_pool;
+    std::unique_ptr<ZetaNet::Layers::AdaptiveAvgPool2d> avg_pool;
 
-    std::unique_ptr<CUDANet::Layers::Dense> fc;
+    std::unique_ptr<ZetaNet::Layers::Dense> fc;
 };
 
 #endif

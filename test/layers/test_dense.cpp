@@ -1,4 +1,4 @@
-#include "cudanet.hpp"
+#include "zetanet.hpp"
 #include "gtest/gtest.h"
 #include "test_utils.hpp"
 
@@ -7,7 +7,7 @@ class TestDenseLayer : public ::testing::TestWithParam<BackendParams> {};
 TEST_P(TestDenseLayer, HandlesCorrectShape) {
     auto bp = GetParam();
 
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
@@ -15,16 +15,16 @@ TEST_P(TestDenseLayer, HandlesCorrectShape) {
     size_t in_size  = 256;
     size_t out_size = 128;
 
-    auto in_shape  = CUDANet::Shape{in_size};
-    auto out_shape = CUDANet::Shape{out_size};
+    auto in_shape  = ZetaNet::Shape{in_size};
+    auto out_shape = ZetaNet::Shape{out_size};
 
-    auto dense = CUDANet::Layers::Dense{in_shape, out_shape, backend.get()};
+    auto dense = ZetaNet::Layers::Dense{in_shape, out_shape, backend.get()};
 
     EXPECT_EQ(dense.input_shape(), in_shape);
     EXPECT_EQ(dense.output_shape(), out_shape);
 
     auto dtype      = backend.get()->get_default_dtype();
-    auto dtype_size = CUDANet::dtype_size(dtype);
+    auto dtype_size = ZetaNet::dtype_size(dtype);
 
     EXPECT_EQ(dense.input_size(), in_size * dtype_size);
     EXPECT_EQ(dense.output_size(), out_size * dtype_size);
@@ -36,26 +36,26 @@ TEST_P(TestDenseLayer, HandlesCorrectShape) {
 TEST_P(TestDenseLayer, ThrowsExceptionsForIncorrectShapes) {
     auto bp = GetParam();
 
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
 
     EXPECT_THROW(
-        (CUDANet::Layers::Dense{
-            CUDANet::Shape{1, 1},
-            CUDANet::Shape{1},
+        (ZetaNet::Layers::Dense{
+            ZetaNet::Shape{1, 1},
+            ZetaNet::Shape{1},
             backend.get()
     }),
-        CUDANet::InvalidShapeException
+        ZetaNet::InvalidShapeException
     );
     EXPECT_THROW(
-        (CUDANet::Layers::Dense{
-            CUDANet::Shape{1},
-            CUDANet::Shape{1, 1},
+        (ZetaNet::Layers::Dense{
+            ZetaNet::Shape{1},
+            ZetaNet::Shape{1, 1},
             backend.get()
     }),
-        CUDANet::InvalidShapeException
+        ZetaNet::InvalidShapeException
     );
 }
 
@@ -66,7 +66,7 @@ INSTANTIATE_TEST_SUITE_P(
 );
 
 struct DenseParams {
-    CUDANet::DType dtype;
+    ZetaNet::DType dtype;
     size_t         input_size;
     size_t         output_size;
     std::string    weights_path;
@@ -100,7 +100,7 @@ class DenseForwardTest : public ::testing::TestWithParam<std::tuple<DenseParams,
 template <typename T>
 void run_dense_forward_test(const DenseParams params, const BackendParams bp) {
     
-    auto backend = CUDANet::BackendFactory::create(
+    auto backend = ZetaNet::BackendFactory::create(
         bp.type,
         bp.config
     );
@@ -111,8 +111,8 @@ void run_dense_forward_test(const DenseParams params, const BackendParams bp) {
     auto expected_data = load_binary<T>(params.expected_path);
 
 
-    auto in_shape  = CUDANet::Shape{params.input_size};
-    auto out_shape = CUDANet::Shape{params.output_size};
+    auto in_shape  = ZetaNet::Shape{params.input_size};
+    auto out_shape = ZetaNet::Shape{params.output_size};
 
     auto input = create_tensor<T>(
         in_shape, params.dtype, backend.get(),
@@ -123,7 +123,7 @@ void run_dense_forward_test(const DenseParams params, const BackendParams bp) {
         expected_data
     );
 
-    auto dense = CUDANet::Layers::Dense{in_shape, out_shape, backend.get()};
+    auto dense = ZetaNet::Layers::Dense{in_shape, out_shape, backend.get()};
     dense.set_weights(weights_data.data());
     dense.set_biases(bias_data.data());
 
@@ -136,7 +136,7 @@ template void run_dense_forward_test<float>(const DenseParams params, const Back
 
 TEST_P(DenseForwardTest, LayerForward) {
     auto [param, bp] = GetParam();
-    if (param.dtype == CUDANet::DType::FLOAT32) {
+    if (param.dtype == ZetaNet::DType::FLOAT32) {
         try {
             run_dense_forward_test<float>(param, bp);
         } catch (const NotImplemented&) {

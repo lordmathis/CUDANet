@@ -4,7 +4,7 @@
 #include "backend/cuda/kernels/matmul.cuh"
 #include "backend/cuda/kernels/pool.cuh"
 
-using namespace CUDANet::Backends;
+using namespace ZetaNet::Backends;
 
 void CUDA::relu(Tensor& tensor) {
     switch (tensor.get_dtype()) {
@@ -30,7 +30,7 @@ void CUDA::relu_impl(Tensor& tensor) {
     CUDA_CHECK(cudaDeviceSynchronize());
 }
 
-void CUDA::sigmoid(CUDANet::Tensor& tensor) {
+void CUDA::sigmoid(ZetaNet::Tensor& tensor) {
     switch (tensor.get_dtype()) {
         case DType::FLOAT32:
             sigmoid_impl<float>(tensor);
@@ -45,7 +45,7 @@ void CUDA::sigmoid(CUDANet::Tensor& tensor) {
 template void CUDA::sigmoid_impl<float>(Tensor& tensor);
 
 template <typename T>
-void CUDA::sigmoid_impl(CUDANet::Tensor& tensor) {
+void CUDA::sigmoid_impl(ZetaNet::Tensor& tensor) {
     int gridSize = (tensor.numel() + BLOCK_SIZE - 1) / BLOCK_SIZE;
     Kernels::sigmoid<<<gridSize, BLOCK_SIZE>>>(
         static_cast<T*>(tensor.device_ptr()), static_cast<T*>(tensor.device_ptr()), tensor.numel()
@@ -98,11 +98,11 @@ void CUDA::softmax_impl(Tensor& tensor, Tensor& temp_max, Tensor& temp_sum) {
     CUDA_CHECK(cudaDeviceSynchronize());
 }
 
-CUDANet::Tensor& CUDA::dense(
-    const CUDANet::Tensor& weights,
-    const CUDANet::Tensor& biases,
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
+ZetaNet::Tensor& CUDA::dense(
+    const ZetaNet::Tensor& weights,
+    const ZetaNet::Tensor& biases,
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
     const size_t           input_size,
     const size_t           output_size
 ) {
@@ -119,21 +119,21 @@ CUDANet::Tensor& CUDA::dense(
     }
 }
 
-template CUDANet::Tensor& CUDA::dense_impl<float>(
-    const CUDANet::Tensor& weights,
-    const CUDANet::Tensor& biases,
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
+template ZetaNet::Tensor& CUDA::dense_impl<float>(
+    const ZetaNet::Tensor& weights,
+    const ZetaNet::Tensor& biases,
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
     const size_t           input_size,
     const size_t           output_size
 );
 
 template <typename T>
-CUDANet::Tensor& CUDA::dense_impl(
-    const CUDANet::Tensor& weights,
-    const CUDANet::Tensor& biases,
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
+ZetaNet::Tensor& CUDA::dense_impl(
+    const ZetaNet::Tensor& weights,
+    const ZetaNet::Tensor& biases,
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
     const size_t           input_size,
     const size_t           output_size
 ) {
@@ -156,16 +156,16 @@ CUDANet::Tensor& CUDA::dense_impl(
     return output;
 }
 
-CUDANet::Tensor& CUDA::conv2d(
-    const CUDANet::Tensor& weights,
-    const CUDANet::Tensor& biases,
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    const CUDANet::Shape   in_shape,
-    const CUDANet::Shape   padding_shape,
-    const CUDANet::Shape   kernel_shape,
-    const CUDANet::Shape   stride_shape,
-    const CUDANet::Shape   out_shape
+ZetaNet::Tensor& CUDA::conv2d(
+    const ZetaNet::Tensor& weights,
+    const ZetaNet::Tensor& biases,
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    const ZetaNet::Shape   in_shape,
+    const ZetaNet::Shape   padding_shape,
+    const ZetaNet::Shape   kernel_shape,
+    const ZetaNet::Shape   stride_shape,
+    const ZetaNet::Shape   out_shape
 ) {
     switch (input.get_dtype()) {
         case DType::FLOAT32:
@@ -181,29 +181,29 @@ CUDANet::Tensor& CUDA::conv2d(
     }
 }
 
-template CUDANet::Tensor& CUDA::conv2d_impl<float>(
-    const CUDANet::Tensor& weights,
-    const CUDANet::Tensor& biases,
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    const CUDANet::Shape   in_shape,
-    const CUDANet::Shape   padding_shape,
-    const CUDANet::Shape   kernel_shape,
-    const CUDANet::Shape   stride_shape,
-    const CUDANet::Shape   out_shape
+template ZetaNet::Tensor& CUDA::conv2d_impl<float>(
+    const ZetaNet::Tensor& weights,
+    const ZetaNet::Tensor& biases,
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    const ZetaNet::Shape   in_shape,
+    const ZetaNet::Shape   padding_shape,
+    const ZetaNet::Shape   kernel_shape,
+    const ZetaNet::Shape   stride_shape,
+    const ZetaNet::Shape   out_shape
 );
 
 template <typename T>
-CUDANet::Tensor& CUDA::conv2d_impl(
-    const CUDANet::Tensor& weights,
-    const CUDANet::Tensor& biases,
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    const CUDANet::Shape   in_shape,
-    const CUDANet::Shape   padding_shape,
-    const CUDANet::Shape   kernel_shape,
-    const CUDANet::Shape   stride_shape,
-    const CUDANet::Shape   out_shape
+ZetaNet::Tensor& CUDA::conv2d_impl(
+    const ZetaNet::Tensor& weights,
+    const ZetaNet::Tensor& biases,
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    const ZetaNet::Shape   in_shape,
+    const ZetaNet::Shape   padding_shape,
+    const ZetaNet::Shape   kernel_shape,
+    const ZetaNet::Shape   stride_shape,
+    const ZetaNet::Shape   out_shape
 ) {
     dim3 block(8, 8, 8);
     dim3 grid(
@@ -222,14 +222,14 @@ CUDANet::Tensor& CUDA::conv2d_impl(
     return output;
 }
 
-CUDANet::Tensor& CUDA::max_pool2d(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Shape         pool_shape,
-    CUDANet::Shape         stride_shape,
-    CUDANet::Shape         padding_shape,
-    CUDANet::Shape         output_shape
+ZetaNet::Tensor& CUDA::max_pool2d(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Shape         pool_shape,
+    ZetaNet::Shape         stride_shape,
+    ZetaNet::Shape         padding_shape,
+    ZetaNet::Shape         output_shape
 ) {
     switch (input.get_dtype()) {
         case DType::FLOAT32:
@@ -245,25 +245,25 @@ CUDANet::Tensor& CUDA::max_pool2d(
     }
 }
 
-template CUDANet::Tensor& CUDA::max_pool2d_impl<float>(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Shape         pool_shape,
-    CUDANet::Shape         stride_shape,
-    CUDANet::Shape         padding_shape,
-    CUDANet::Shape         output_shape
+template ZetaNet::Tensor& CUDA::max_pool2d_impl<float>(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Shape         pool_shape,
+    ZetaNet::Shape         stride_shape,
+    ZetaNet::Shape         padding_shape,
+    ZetaNet::Shape         output_shape
 );
 
 template <typename T>
-CUDANet::Tensor& CUDA::max_pool2d_impl(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Shape         pool_shape,
-    CUDANet::Shape         stride_shape,
-    CUDANet::Shape         padding_shape,
-    CUDANet::Shape         output_shape
+ZetaNet::Tensor& CUDA::max_pool2d_impl(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Shape         pool_shape,
+    ZetaNet::Shape         stride_shape,
+    ZetaNet::Shape         padding_shape,
+    ZetaNet::Shape         output_shape
 ) {
     dim3 block(8, 8, 8);
     dim3 grid(
@@ -282,14 +282,14 @@ CUDANet::Tensor& CUDA::max_pool2d_impl(
     return output;
 }
 
-CUDANet::Tensor& CUDA::avg_pool2d(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Shape         pool_shape,
-    CUDANet::Shape         stride_shape,
-    CUDANet::Shape         padding_shape,
-    CUDANet::Shape         output_shape
+ZetaNet::Tensor& CUDA::avg_pool2d(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Shape         pool_shape,
+    ZetaNet::Shape         stride_shape,
+    ZetaNet::Shape         padding_shape,
+    ZetaNet::Shape         output_shape
 ) {
     switch (input.get_dtype()) {
         case DType::FLOAT32:
@@ -305,25 +305,25 @@ CUDANet::Tensor& CUDA::avg_pool2d(
     }
 }
 
-template CUDANet::Tensor& CUDA::avg_pool2d_impl<float>(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Shape         pool_shape,
-    CUDANet::Shape         stride_shape,
-    CUDANet::Shape         padding_shape,
-    CUDANet::Shape         output_shape
+template ZetaNet::Tensor& CUDA::avg_pool2d_impl<float>(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Shape         pool_shape,
+    ZetaNet::Shape         stride_shape,
+    ZetaNet::Shape         padding_shape,
+    ZetaNet::Shape         output_shape
 );
 
 template <typename T>
-CUDANet::Tensor& CUDA::avg_pool2d_impl(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Shape         pool_shape,
-    CUDANet::Shape         stride_shape,
-    CUDANet::Shape         padding_shape,
-    CUDANet::Shape         output_shape
+ZetaNet::Tensor& CUDA::avg_pool2d_impl(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Shape         pool_shape,
+    ZetaNet::Shape         stride_shape,
+    ZetaNet::Shape         padding_shape,
+    ZetaNet::Shape         output_shape
 ) {
     dim3 block(8, 8, 8);
     dim3 grid(
@@ -342,15 +342,15 @@ CUDANet::Tensor& CUDA::avg_pool2d_impl(
     return output;
 }
 
-CUDANet::Tensor& CUDA::batch_norm(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Tensor&       weights,
-    CUDANet::Tensor&       biases,
-    CUDANet::Tensor&       running_mean,
-    CUDANet::Tensor&       running_var,
-    CUDANet::Tensor&       epsilon
+ZetaNet::Tensor& CUDA::batch_norm(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Tensor&       weights,
+    ZetaNet::Tensor&       biases,
+    ZetaNet::Tensor&       running_mean,
+    ZetaNet::Tensor&       running_var,
+    ZetaNet::Tensor&       epsilon
 ) {
     switch (input.get_dtype()) {
         case DType::FLOAT32:
@@ -366,27 +366,27 @@ CUDANet::Tensor& CUDA::batch_norm(
     }
 }
 
-template CUDANet::Tensor& CUDA::batch_norm_impl<float>(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Tensor&       weights,
-    CUDANet::Tensor&       biases,
-    CUDANet::Tensor&       running_mean,
-    CUDANet::Tensor&       running_var,
-    CUDANet::Tensor&       epsilon
+template ZetaNet::Tensor& CUDA::batch_norm_impl<float>(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Tensor&       weights,
+    ZetaNet::Tensor&       biases,
+    ZetaNet::Tensor&       running_mean,
+    ZetaNet::Tensor&       running_var,
+    ZetaNet::Tensor&       epsilon
 );
 
 template <typename T>
-CUDANet::Tensor& CUDA::batch_norm_impl(
-    const CUDANet::Tensor& input,
-    CUDANet::Tensor&       output,
-    CUDANet::Shape         input_shape,
-    CUDANet::Tensor&       weights,
-    CUDANet::Tensor&       biases,
-    CUDANet::Tensor&       running_mean,
-    CUDANet::Tensor&       running_var,
-    CUDANet::Tensor&       epsilon
+ZetaNet::Tensor& CUDA::batch_norm_impl(
+    const ZetaNet::Tensor& input,
+    ZetaNet::Tensor&       output,
+    ZetaNet::Shape         input_shape,
+    ZetaNet::Tensor&       weights,
+    ZetaNet::Tensor&       biases,
+    ZetaNet::Tensor&       running_mean,
+    ZetaNet::Tensor&       running_var,
+    ZetaNet::Tensor&       epsilon
 ) {
     auto gridSize =
         (input_shape[1] * input_shape[2] + BLOCK_SIZE - 1) / BLOCK_SIZE;
@@ -429,10 +429,10 @@ CUDANet::Tensor& CUDA::batch_norm_impl(
     return output;
 }
 
-CUDANet::Tensor& CUDA::concat(
-    CUDANet::Tensor& input_a,
-    CUDANet::Tensor& input_b,
-    CUDANet::Tensor& output
+ZetaNet::Tensor& CUDA::concat(
+    ZetaNet::Tensor& input_a,
+    ZetaNet::Tensor& input_b,
+    ZetaNet::Tensor& output
 ) {
     switch (input_a.get_dtype()) {
         case DType::FLOAT32:
@@ -447,17 +447,17 @@ CUDANet::Tensor& CUDA::concat(
     }
 }
 
-template CUDANet::Tensor& CUDA::concat_impl<float>(
-    CUDANet::Tensor& input_a,
-    CUDANet::Tensor& input_b,
-    CUDANet::Tensor& output
+template ZetaNet::Tensor& CUDA::concat_impl<float>(
+    ZetaNet::Tensor& input_a,
+    ZetaNet::Tensor& input_b,
+    ZetaNet::Tensor& output
 );
 
 template <typename T>
-CUDANet::Tensor& CUDA::concat_impl(
-    CUDANet::Tensor& input_a,
-    CUDANet::Tensor& input_b,
-    CUDANet::Tensor& output
+ZetaNet::Tensor& CUDA::concat_impl(
+    ZetaNet::Tensor& input_a,
+    ZetaNet::Tensor& input_b,
+    ZetaNet::Tensor& output
 ) {
     CUDA_CHECK(cudaMemcpy(
         static_cast<T*>(output.device_ptr()), static_cast<const T*>(input_a.device_ptr()), input_a.size(),
@@ -475,10 +475,10 @@ CUDANet::Tensor& CUDA::concat_impl(
     return output;
 }
 
-CUDANet::Tensor& CUDA::add(
-    CUDANet::Tensor& input_a,
-    CUDANet::Tensor& input_b,
-    CUDANet::Tensor& output
+ZetaNet::Tensor& CUDA::add(
+    ZetaNet::Tensor& input_a,
+    ZetaNet::Tensor& input_b,
+    ZetaNet::Tensor& output
 ) {
     switch (input_a.get_dtype()) {
     case DType::FLOAT32:
@@ -493,17 +493,17 @@ CUDANet::Tensor& CUDA::add(
     }
 }
 
-template CUDANet::Tensor& CUDA::add_impl<float>(
-    CUDANet::Tensor& input_a,
-    CUDANet::Tensor& input_b,
-    CUDANet::Tensor& output
+template ZetaNet::Tensor& CUDA::add_impl<float>(
+    ZetaNet::Tensor& input_a,
+    ZetaNet::Tensor& input_b,
+    ZetaNet::Tensor& output
 );
 
 template <typename T>
-CUDANet::Tensor& CUDA::add_impl(
-    CUDANet::Tensor& input_a,
-    CUDANet::Tensor& input_b,
-    CUDANet::Tensor& output
+ZetaNet::Tensor& CUDA::add_impl(
+    ZetaNet::Tensor& input_a,
+    ZetaNet::Tensor& input_b,
+    ZetaNet::Tensor& output
 ) {
     auto gridSize = (input_a.numel() + BLOCK_SIZE - 1) / BLOCK_SIZE;
 

@@ -2,32 +2,32 @@
 
 #include "layer.hpp"
 
-namespace CUDANet::Layers {
+namespace ZetaNet::Layers {
 
-class MaxPool2d : public CUDANet::Layer {
+class MaxPool2d : public ZetaNet::Layer {
   public:
     MaxPool2d(
-        CUDANet::Shape        input_shape,
-        CUDANet::Shape        pool_shape,
-        CUDANet::Shape        stride_shape,
-        CUDANet::Shape        padding_shape,
-        CUDANet::Backend* backend
+        ZetaNet::Shape        input_shape,
+        ZetaNet::Shape        pool_shape,
+        ZetaNet::Shape        stride_shape,
+        ZetaNet::Shape        padding_shape,
+        ZetaNet::Backend* backend
     );
     MaxPool2d(
-        CUDANet::Shape        input_shape,
-        CUDANet::Shape        pool_shape,
-        CUDANet::Shape        stride_shape,
-        CUDANet::Shape        padding_shape,
-        CUDANet::DType        dtype,
-        CUDANet::Backend* backend
+        ZetaNet::Shape        input_shape,
+        ZetaNet::Shape        pool_shape,
+        ZetaNet::Shape        stride_shape,
+        ZetaNet::Shape        padding_shape,
+        ZetaNet::DType        dtype,
+        ZetaNet::Backend* backend
     );
     ~MaxPool2d();
 
-    CUDANet::Tensor& forward(CUDANet::Tensor &input) override;
+    ZetaNet::Tensor& forward(ZetaNet::Tensor &input) override;
     
-    CUDANet::Shape input_shape() override;
+    ZetaNet::Shape input_shape() override;
 
-    CUDANet::Shape output_shape() override;
+    ZetaNet::Shape output_shape() override;
 
     size_t input_size() override;
 
@@ -41,21 +41,21 @@ class MaxPool2d : public CUDANet::Layer {
 
     size_t get_biases_size() override;
 
-    CUDANet::DType get_dtype() override;
+    ZetaNet::DType get_dtype() override;
 
 
 
   private:
-    CUDANet::Shape in_shape;
+    ZetaNet::Shape in_shape;
 
-    CUDANet::Shape pool_shape;
-    CUDANet::Shape stride_shape;
-    CUDANet::Shape padding_shape;
+    ZetaNet::Shape pool_shape;
+    ZetaNet::Shape stride_shape;
+    ZetaNet::Shape padding_shape;
 
-    CUDANet::Shape out_shape;
-    CUDANet::Tensor output;
+    ZetaNet::Shape out_shape;
+    ZetaNet::Tensor output;
 
-    CUDANet::Backend *backend;
+    ZetaNet::Backend *backend;
 };
 
-}  // namespace CUDANet::Layers
+}  // namespace ZetaNet::Layers
