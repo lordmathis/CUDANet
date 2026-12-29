@@ -1,5 +1,8 @@
-#include <cudanet.cuh>
+#include <cudanet.hpp>
 #include <opencv2/opencv.hpp>
+#include <algorithm>
+#include <iostream>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -46,74 +49,143 @@ readAndNormalizeImage(const std::string &imagePath, int resizeSize, int cropSize
     return imageData;
 }
 
-CUDANet::Model *createModel(
-    const shape2d inputSize,
-    const int inputChannels,
-    const int outputSize
+struct AlexNet {
+    std::unique_ptr<CUDANet::Backend> backend;
+    std::vector<std::unique_ptr<CUDANet::Layer>> layers;
+    std::unique_ptr<CUDANet::Model> model;
+};
+
+AlexNet createModel(
+    const CUDANet::Shape input_shape,
+    const CUDANet::Shape output_shape
 ) {
-    CUDANet::Model *model =
-        new CUDANet::Model(inputSize, inputChannels, outputSize);
+    AlexNet net;
+    net.backend = CUDANet::BackendFactory::create(
+        CUDANet::BackendType::CPU_BACKEND,
+        CUDANet::BackendConfig()
+    );
+    CUDANet::Backend* backend = net.backend.get();
+
+    net.model = std::make_unique<CUDANet::Model>(input_shape, output_shape);
+    CUDANet::Model& model = *net.model;
+
+    auto add_layer = [&](const std::string& name, auto layer) {
+        CUDANet::Layer* layer_ptr = layer.get();
+        net.layers.push_back(std::move(layer));
+        model.register_layer(name, layer_ptr);
+    };
 
     // Block 1
-    CUDANet::Layers::Conv2d *conv1 = new CUDANet::Layers::Conv2d(
-        inputSize, inputChannels, {11, 11}, {4, 4}, 64, {2, 2},
-        CUDANet::Layers::ActivationType::RELU
+    add_layer(
+        "features.0", std::make_unique<CUDANet::Layers::Conv2d>(
+            input_shape, CUDANet::Shape{64, 11, 11}, CUDANet::Shape{4, 4},
+            CUDANet::Shape{2, 2}, backend
+        )
     );
-    model->addLayer("features.0", conv1);  // Match pytorch naming
-    CUDANet::Layers::MaxPooling2d *pool1 = new CUDANet::Layers::MaxPooling2d(
-        {56, 56}, 64, {3, 3}, {2, 2}, {0, 0}, CUDANet::Layers::ActivationType::NONE
+    add_layer(
+        "features.1", std::make_unique<CUDANet::Layers::Activation>(
+            CUDANet::Layers::RELU, CUDANet::Shape{64 * 56 * 56}, backend
+        )
     );
-    model->addLayer("pool1", pool1);
+    add_layer(
+        "pool1", std::make_unique<CUDANet::Layers::MaxPool2d>(
+            CUDANet::Shape{64, 56, 56}, CUDANet::Shape{3, 3},
+            CUDANet::Shape{2, 2}, CUDANet::Shape{0, 0}, backend
+        )
+    );
 
     // Block 2
-    CUDANet::Layers::Conv2d *conv2 = new CUDANet::Layers::Conv2d(
-        {27, 27}, 64, {5, 5}, {1, 1}, 192, {2, 2}, CUDANet::Layers::ActivationType::RELU
+    add_layer(
+        "features.3", std::make_unique<CUDANet::Layers::Conv2d>(
+            CUDANet::Shape{64, 27, 27}, CUDANet::Shape{192, 5, 5},
+            CUDANet::Shape{1, 1}, CUDANet::Shape{2, 2}, backend
+        )
     );
-    model->addLayer("features.3", conv2);
-    CUDANet::Layers::MaxPooling2d *pool2 = new CUDANet::Layers::MaxPooling2d(
-        {27, 27}, 192, {3, 3}, {2, 2}, {0, 0}, CUDANet::Layers::ActivationType::NONE
+    add_layer(
+        "features.4", std::make_unique<CUDANet::Layers::Activation>(
+            CUDANet::Layers::RELU, CUDANet::Shape{192 * 27 * 27}, backend
+        )
     );
-    model->addLayer("pool2", pool2);
+    add_layer(
+        "pool2", std::make_unique<CUDANet::Layers::MaxPool2d>(
+            CUDANet::Shape{192, 13, 13}, CUDANet::Shape{3, 3},
+            CUDANet::Shape{2, 2}, CUDANet::Shape{0, 0}, backend
+        )
+    );
 
     // Block 3
-    CUDANet::Layers::Conv2d *conv3 = new CUDANet::Layers::Conv2d(
-        {13, 13}, 192, {3, 3}, {1, 1}, 384, {1, 1}, CUDANet::Layers::ActivationType::RELU
+    add_layer(
+        "features.6", std::make_unique<CUDANet::Layers::Conv2d>(
+            CUDANet::Shape{192, 13, 13}, CUDANet::Shape{384, 3, 3},
+            CUDANet::Shape{1, 1}, CUDANet::Shape{1, 1}, backend
+        )
     );
-    model->addLayer("features.6", conv3);
+    add_layer(
+        "features.7", std::make_unique<CUDANet::Layers::Activation>(
+            CUDANet::Layers::RELU, CUDANet::Shape{384 * 13 * 13}, backend
+        )
+    );
 
     // Block 4
-    CUDANet::Layers::Conv2d *conv4 = new CUDANet::Layers::Conv2d(
-        {13, 13}, 384, {3, 3}, {1, 1}, 256, {1, 1}, CUDANet::Layers::ActivationType::RELU
+    add_layer(
+        "features.8", std::make_unique<CUDANet::Layers::Conv2d>(
+            CUDANet::Shape{384, 13, 13}, CUDANet::Shape{256, 3, 3},
+            CUDANet::Shape{1, 1}, CUDANet::Shape{1, 1}, backend
+        )
     );
-    model->addLayer("features.8", conv4);
+    add_layer(
+        "features.9", std::make_unique<CUDANet::Layers::Activation>(
+            CUDANet::Layers::RELU, CUDANet::Shape{256 * 13 * 13}, backend
+        )
+    );
 
     // Block 5
-    CUDANet::Layers::Conv2d *conv5 = new CUDANet::Layers::Conv2d(
-        {13, 13}, 256, {3, 3}, {1, 1}, 256, {1, 1}, CUDANet::Layers::ActivationType::RELU
+    add_layer(
+        "features.10", std::make_unique<CUDANet::Layers::Conv2d>(
+            CUDANet::Shape{256, 13, 13}, CUDANet::Shape{256, 3, 3},
+            CUDANet::Shape{1, 1}, CUDANet::Shape{1, 1}, backend
+        )
     );
-    model->addLayer("features.10", conv5);
-    CUDANet::Layers::MaxPooling2d *pool5 = new CUDANet::Layers::MaxPooling2d(
-        {13, 13}, 256, {3, 3}, {2, 2}, {0, 0}, CUDANet::Layers::ActivationType::NONE
+    add_layer(
+        "features.11", std::make_unique<CUDANet::Layers::Activation>(
+            CUDANet::Layers::RELU, CUDANet::Shape{256 * 13 * 13}, backend
+        )
     );
-    model->addLayer("pool5", pool5);
+    add_layer(
+        "pool5", std::make_unique<CUDANet::Layers::MaxPool2d>(
+            CUDANet::Shape{256, 13, 13}, CUDANet::Shape{3, 3},
+            CUDANet::Shape{2, 2}, CUDANet::Shape{0, 0}, backend
+        )
+    );
 
     // Classifier
-    CUDANet::Layers::Dense *dense1 = new CUDANet::Layers::Dense(
-        6 * 6 * 256, 4096, CUDANet::Layers::ActivationType::RELU
+    add_layer(
+        "classifier.1", std::make_unique<CUDANet::Layers::Dense>(
+            CUDANet::Shape{256 * 6 * 6}, CUDANet::Shape{4096}, backend
+        )
     );
-    model->addLayer("classifier.1", dense1);
-
-    CUDANet::Layers::Dense *dense2 = new CUDANet::Layers::Dense(
-        4096, 4096, CUDANet::Layers::ActivationType::RELU
+    add_layer(
+        "classifier.2", std::make_unique<CUDANet::Layers::Activation>(
+            CUDANet::Layers::RELU, CUDANet::Shape{4096}, backend
+        )
     );
-    model->addLayer("classifier.4", dense2);
-
-    CUDANet::Layers::Dense *dense3 = new CUDANet::Layers::Dense(
-        4096, 1000, CUDANet::Layers::ActivationType::NONE
+    add_layer(
+        "classifier.4", std::make_unique<CUDANet::Layers::Dense>(
+            CUDANet::Shape{4096}, CUDANet::Shape{4096}, backend
+        )
     );
-    model->addLayer("classifier.6", dense3);
+    add_layer(
+        "classifier.5", std::make_unique<CUDANet::Layers::Activation>(
+            CUDANet::Layers::RELU, CUDANet::Shape{4096}, backend
+        )
+    );
+    add_layer(
+        "classifier.6", std::make_unique<CUDANet::Layers::Dense>(
+            CUDANet::Shape{4096}, output_shape, backend
+        )
+    );
 
-    return model;
+    return net;
 }
 
 int main(int argc, const char *const argv[]) {
@@ -127,27 +199,27 @@ int main(int argc, const char *const argv[]) {
     std::string modelWeightsPath = argv[1];
     std::string imagePath        = argv[2];
 
-    const shape2d inputSize     = {227, 227};
-    const int inputChannels = 3;
-    const int outputSize    = 1000;
+    const CUDANet::Shape input_shape{3, 227, 227};
+    const CUDANet::Shape output_shape{1000};
 
-    CUDANet::Model *model = createModel(inputSize, inputChannels, outputSize);
+    AlexNet net = createModel(input_shape, output_shape);
 
-    model->validate();
-
-    model->loadWeights(modelWeightsPath);
+    net.model->load_weights(modelWeightsPath);
 
     // Read and normalize the image
     std::vector<float> imageData =
-        readAndNormalizeImage(imagePath, inputSize.first, inputSize.first);
+        readAndNormalizeImage(imagePath, input_shape[1], input_shape[2]);
 
-    // Print the size of the image data
-    const float *output = model->predict(imageData.data());
+    CUDANet::Tensor input{input_shape, net.backend.get()};
+    input.set_data(imageData.data());
+
+    CUDANet::Tensor& output = net.model->predict(input);
+    std::vector<float> outputData = output.to_host<float>();
 
     // Get max index
     int maxIndex = 0;
-    for (int i = 0; i < outputSize; i++) {
-        if (output[i] > output[maxIndex]) {
+    for (size_t i = 1; i < outputData.size(); i++) {
+        if (outputData[i] > outputData[maxIndex]) {
             maxIndex = i;
         }
     }
