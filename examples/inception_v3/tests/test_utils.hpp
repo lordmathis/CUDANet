@@ -24,11 +24,15 @@ std::vector<T> load_binary(const std::string& path) {
         throw std::runtime_error("Cannot open fixture: " + path);
 
     auto byte_count = static_cast<std::size_t>(file.tellg());
+    file.seekg(0, std::ios::beg);
     std::vector<T>  data(byte_count / sizeof(T));
     file.read(
         reinterpret_cast<char*>(data.data()),
         static_cast<std::streamsize>(byte_count)
     );
+    if (file.gcount() != static_cast<std::streamsize>(byte_count)) {
+        throw std::runtime_error("Short read: " + path);
+    }
     return data;
 }
 

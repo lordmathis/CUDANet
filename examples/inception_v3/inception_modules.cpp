@@ -32,9 +32,9 @@ BasicConv2d::BasicConv2d(
 }
 
 CUDANet::Tensor& BasicConv2d::forward(CUDANet::Tensor& input) {
-    CUDANet::Tensor& out = conv->forward(input);
-    bn->forward(out);
-    return relu->forward(out);
+    CUDANet::Tensor& conv_out = conv->forward(input);
+    CUDANet::Tensor& bn_out   = bn->forward(conv_out);
+    return relu->forward(bn_out);
 }
 
 // Inception Block A
