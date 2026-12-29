@@ -7,25 +7,25 @@
 #include <vector>
 
 std::vector<float>
-readAndNormalizeImage(const std::string &imagePath, int resizeSize, int cropSize) {
+read_and_normalize_image(const std::string &image_path, int resize_size, int crop_size) {
     // Read the image using OpenCV
-    cv::Mat image = cv::imread(imagePath, cv::IMREAD_COLOR);
+    cv::Mat image = cv::imread(image_path, cv::IMREAD_COLOR);
     // Convert the image from BGR to RGB
     cv::cvtColor(image, image, cv::COLOR_BGR2RGB);
 
     // Calculate the scaling factor
-    double scale = std::max(static_cast<double>(resizeSize) / image.cols, static_cast<double>(resizeSize) / image.rows);
+    double scale = std::max(static_cast<double>(resize_size) / image.cols, static_cast<double>(resize_size) / image.rows);
 
     // Resize the image
     cv::Mat resized;
     cv::resize(image, resized, cv::Size(), scale, scale, cv::INTER_AREA);
 
     // Calculate the cropping coordinates
-    int x = (resized.cols - cropSize) / 2;
-    int y = (resized.rows - cropSize) / 2;
+    int x = (resized.cols - crop_size) / 2;
+    int y = (resized.rows - crop_size) / 2;
 
     // Perform center cropping
-    cv::Rect roi(x, y, cropSize, cropSize);
+    cv::Rect roi(x, y, crop_size, crop_size);
     image = resized(roi);
 
     // Normalize the image
@@ -37,16 +37,16 @@ readAndNormalizeImage(const std::string &imagePath, int resizeSize, int cropSize
     cv::divide(image, std, image);
 
     // Convert the 3D image matrix to a 1D array of floats
-    std::vector<float> imageData;
+    std::vector<float> image_data;
     for (int c = 0; c < image.channels(); ++c) {
         for (int i = 0; i < image.rows; ++i) {
             for (int j = 0; j < image.cols; ++j) {
-                imageData.push_back(image.at<cv::Vec3f>(i, j)[c]);
+                image_data.push_back(image.at<cv::Vec3f>(i, j)[c]);
             }
         }
     }
 
-    return imageData;
+    return image_data;
 }
 
 struct AlexNet {
@@ -55,7 +55,7 @@ struct AlexNet {
     std::unique_ptr<CUDANet::Model> model;
 };
 
-AlexNet createModel(
+AlexNet create_model(
     const CUDANet::Shape input_shape,
     const CUDANet::Shape output_shape
 ) {
@@ -196,36 +196,36 @@ int main(int argc, const char *const argv[]) {
     }
 
     // Path to the image file
-    std::string modelWeightsPath = argv[1];
-    std::string imagePath        = argv[2];
+    std::string model_weights_path = argv[1];
+    std::string image_path        = argv[2];
 
     const CUDANet::Shape input_shape{3, 227, 227};
     const CUDANet::Shape output_shape{1000};
 
-    AlexNet net = createModel(input_shape, output_shape);
+    AlexNet net = create_model(input_shape, output_shape);
 
-    net.model->load_weights(modelWeightsPath);
+    net.model->load_weights(model_weights_path);
 
     // Read and normalize the image
-    std::vector<float> imageData =
-        readAndNormalizeImage(imagePath, 256, input_shape[1]);
+    std::vector<float> image_data =
+        read_and_normalize_image(image_path, 256, input_shape[1]);
 
     CUDANet::Tensor input{input_shape, net.backend.get()};
-    input.set_data(imageData.data());
+    input.set_data(image_data.data());
 
     CUDANet::Tensor& output = net.model->predict(input);
-    std::vector<float> outputData = output.to_host<float>();
+    std::vector<float> output_data = output.to_host<float>();
 
     // Get max index
-    int maxIndex = 0;
-    for (size_t i = 1; i < outputData.size(); i++) {
-        if (outputData[i] > outputData[maxIndex]) {
-            maxIndex = i;
+    int max_index = 0;
+    for (size_t i = 1; i < output_data.size(); i++) {
+        if (output_data[i] > output_data[max_index]) {
+            max_index = i;
         }
     }
 
-    std::string classLabel = CUDANet::Utils::IMAGENET_CLASS_MAP.at(maxIndex);
+    std::string class_label = CUDANet::Utils::IMAGENET_CLASS_MAP.at(max_index);
 
-    std::cout << "Prediction: " << maxIndex << " " << classLabel << std::endl;
+    std::cout << "Prediction: " << max_index << " " << class_label << std::endl;
     return 0;
 }
