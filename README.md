@@ -96,12 +96,4 @@ ZetaNet::Tensor& MyModel::predict(ZetaNet::Tensor& input) {
 
 ### Load Pre-trained Weights
 
-ZetaNet uses the safetensors format to load weights and biases.
-
-```
-[u_int64 header size, JSON header, tensor values]
-```
-
-where `header` is a JSON object mapping tensor names to their dtype, shape and data offsets. Tensor names are matched to registered layers as `<layer_name>.<weight|bias|running_mean|running_var>`.
-
-To load weights call `load_weights` function on Model object. Currently float32 and int64 weights are supported.
+ZetaNet uses the safetensors format to load weights and biases. To load weights call `load_weights` function on Model object. Currently only float32 weights are supported. 
