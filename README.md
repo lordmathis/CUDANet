@@ -2,6 +2,9 @@
 
 Deep learning inference library written from scratch with CUDA and CPU backends.
 
+> [!NOTE]
+> This library is my playground to learn about modern C++, GPU programming, SIMD, deep learning inference... Not suitable for production.
+
 ## Quickstart Guide
 
 **requirements**
